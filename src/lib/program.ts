@@ -3,8 +3,8 @@
 export type Pick = "maths" | "english" | "mocks";
 
 export const PROGRAMS: { id: Pick; letter: string; name: string; short: string; when: string; about: string; price: number }[] = [
-  { id: "english", letter: "A", name: "Super Shiny BUP English", short: "english", when: "Saturday 2 January", about: "about 6 hours", price: 1000 },
-  { id: "maths", letter: "B", name: "Super Shiny BUP Math", short: "math", when: "Sunday 3 January", about: "about 6 hours", price: 1000 },
+  { id: "english", letter: "A", name: "Super Shiny BUP English Session", short: "the English session", when: "Saturday 2 January", about: "about 6 hours", price: 1000 },
+  { id: "maths", letter: "B", name: "Super Shiny BUP Math Session", short: "the Math session", when: "Sunday 3 January", about: "about 6 hours", price: 1000 },
   { id: "mocks", letter: "C", name: "five mock tests", short: "the mocks", when: "4 to 15 January", about: "FBS and BBA General", price: 3000 },
 ];
 
@@ -19,14 +19,23 @@ export function priceOf(picks: Pick[]) {
 }
 
 // What comes with a program. mocksOnly: only students who take the mocks get it.
-// When the practice website is ready, set soon to false and every "coming soon" goes.
+// When the practice website is ready, set SITE_SOON to false and every "coming soon" goes.
+export const SITE_SOON = true;
 export const PERKS = [
   { id: "analysis", name: "BUP question analysis", mocksOnly: false, soon: false },
-  { id: "practice", name: "practice website", mocksOnly: false, soon: true },
+  { id: "practice", name: "practice website", mocksOnly: false, soon: SITE_SOON },
   { id: "report", name: "performance report after every mock", mocksOnly: true, soon: false },
   { id: "fixit", name: "practice set on your weakest topics", mocksOnly: true, soon: false },
+  { id: "sections", name: "practice website, English and Math sections", mocksOnly: true, soon: SITE_SOON },
   { id: "plan", name: "plan for the last 8 days", mocksOnly: true, soon: false },
 ];
+/** The perks to list for a choice. A session opens its own section of the practice website, the mocks open both. */
+export function perksFor(picks: Pick[], mocksOnly: boolean) {
+  const english = picks.includes("english"), math = picks.includes("maths"), mocks = picks.includes("mocks");
+  const part = english && math ? ", English and Math sections" : english ? ", English section" : math ? ", Math section" : "";
+  return PERKS.filter((p) => p.mocksOnly === mocksOnly && !(p.id === "practice" && mocks) && !(p.id === "sections" && !mocks && english && math))
+    .map((p) => (p.id === "practice" ? { ...p, name: p.name + part } : p));
+}
 
 // DEMO COUPON. Add your real codes here. Use "taka" for a fixed amount or "percent" for a share.
 export type Coupon = { code: string; taka?: number; percent?: number };
@@ -40,7 +49,7 @@ export const ORDER_KEY = "super-shiny-order";
 export function readOrder(): Order | null {
   try { const o = JSON.parse(sessionStorage.getItem(ORDER_KEY) ?? "null"); return o && Array.isArray(o.picks) && o.picks.length ? o : null; } catch { return null; }
 }
-export const namesOf = (picks: Pick[]) => (picks.length === PROGRAMS.length ? "all three programs" : PROGRAMS.filter((p) => picks.includes(p.id)).map((p) => p.name).join(" and "));
+export const namesOf = (picks: Pick[]) => (picks.length === PROGRAMS.length ? "all three programs" : picks.length === 2 && !picks.includes("mocks") ? "Super Shiny BUP English and Math Sessions" : PROGRAMS.filter((p) => picks.includes(p.id)).map((p) => p.name).join(" and "));
 
 /** 01712345678, +880 1712-345678 and Bangla digits all become 01712345678. */
 export function readPhone(raw: string) {

@@ -46,6 +46,10 @@ function round(w: number, h: number, r: number, n = 4) {
   return out;
 }
 
+const phone = (k: Ink) => {
+  k.at().rect(2.3, 4.2, 0.3, 0.35); k.at(0, 0, 0.16).rect(1.95, 3.7, 0.02, 0.22); k.at(0, 1.35, 0.2).rect(1.5, 0.18, 0.04, 0.08);
+  for (let r = 0; r < 4; r++) k.at(0, 0.5 - r * 0.6, 0.2).rect(1.5, 0.4, 0.08, 0.18);
+};
 const draw: Record<Motif, (k: Ink) => void> = {
   analysis(k) { // magnifier
     k.at(-0.4, 0.55, 0, Math.PI / 2).lathe([[1.35, -0.16], [1.5, -0.1], [1.5, 0.1], [1.35, 0.16], [1.28, 0]], 36, 24);
@@ -68,6 +72,21 @@ const draw: Record<Motif, (k: Ink) => void> = {
   mocks(k) { // pencil
     k.at(0, 0, 0, 0, 0, -0.75).lathe([[0, -2.5], [0.13, -2.18], [0.42, -1.5], [0.42, 1.5]], 6, 6);
     k.lathe([[0.42, 1.5], [0.45, 1.55], [0.45, 1.68], [0.42, 1.73], [0.45, 1.78], [0.45, 1.92]], 18, 9); k.lathe([[0.42, 1.92], [0.42, 2.3], [0.3, 2.45]], 18, 9);
+  },
+  "english-perks"(k) { phone(k); },
+  "maths-perks"(k) { phone(k); },
+  report(k) { // bars under a climbing line
+    [[-1.5, 1.3], [-0.5, 2], [0.5, 1.7], [1.5, 3]].forEach(([x, h]) => k.at(x, h / 2 - 2, 0).rect(0.7, h, 0.6, 0.06));
+    k.at().poly([[-2.1, -2.05, 0], [2.1, -2.05, 0]]); k.poly([[-1.5, 0, 0], [-0.5, 0.7, 0], [0.5, 0.4, 0], [1.5, 1.9, 0]]); k.poly([[0.95, 1.75, 0], [1.5, 1.9, 0], [1.4, 1.32, 0]]);
+  },
+  fixit(k) { // tick
+    k.at().slab([[-2, 0.1], [-1.35, 0.75], [-0.55, -0.1], [1.5, 1.95], [2.1, 1.3], [-0.55, -1.4]], 0.7);
+  },
+  sections(k) { phone(k); },
+  plan(k) { // calendar page
+    k.at().rect(3.6, 3.6, 0.4, 0.25); k.at(0, 0, 0.21).poly([[-1.8, 0.95], [1.8, 0.95]]);
+    for (const x of [-0.9, 0.9]) k.at(x, 1.85, 0).rect(0.22, 0.8, 0.22, 0.08);
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) k.at(-1.2 + c * 0.8, 0.3 - r * 0.95, 0.24).rect(0.5, 0.56, 0.1, 0.08);
   },
   exam(k) { // star
     const s = (r: number, q: number) => Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + (i * Math.PI) / 5, R = i % 2 ? q : r; return [Math.cos(a) * R, Math.sin(a) * R]; });

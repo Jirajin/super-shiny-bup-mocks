@@ -5,10 +5,18 @@ import { STATIONS } from "./stations";
 // so each stop enters at the bottom of the screen and drifts up into the distance.
 // Distances are world units. Scroll is measured in screens.
 
-export const STEP = 54;
-export const WORD_Z = 16;
-export const CARD_Z = 37;
-export const PAINT_Z = 50;
+const FULL = { length: 54, scroll: 1.7, card: 37 }, PERK = { length: 28, scroll: 1.02, card: 20 };
+const FIRST = 1.35;
+/** Where each stop sits: z is where its stretch of road starts, s is the scroll where it starts. */
+export const SPOTS = (() => {
+  let z = 0, s = FIRST;
+  return STATIONS.map(({ perk }) => {
+    const kind = perk ? PERK : FULL, at = { perk: !!perk, z, s, end: z + kind.length, word: z + 16, card: z + kind.card, paint: z + 50 };
+    z += kind.length; s += kind.scroll;
+    return at;
+  });
+})();
+export const ROAD_END = SPOTS[SPOTS.length - 1].end;
 /** how far a standing card leans back, so it faces the camera */
 export const LEAN = 0.4;
 /** 0 lying on the road, 1 standing. d is the distance from the camera. */
@@ -36,27 +44,22 @@ export class Rise {
 export const cardTilt = (up: number) => -LEAN - (Math.PI / 2 - LEAN) * (1 - up);
 export const HERO_WORD_Z = -8;
 
-const FIRST = 1.35;
-const PER = 1.7;
-const N = STATIONS.length;
-
 /** [screens scrolled, camera z]. Close z values are the reading pauses. */
 const KEYS: [number, number][] = [[0, 0], [0.12, 0.35], [0.95, 17]];
-for (let i = 0; i < N; i++) {
-  const s = FIRST + i * PER, z = i * STEP;
-  KEYS.push([s, z + 29], [s + 0.2, z + 32], [s + 0.58, z + 47], [s + 0.94, z + 49.2], [s + 1.23, z + 61], [s + 1.36, z + 62.6]);
+for (const { perk, s, z } of SPOTS) {
+  if (perk) KEYS.push([s + 0.2, z + 30], [s + 0.6, z + 32.2]);
+  else KEYS.push([s, z + 29], [s + 0.2, z + 32], [s + 0.58, z + 47], [s + 0.94, z + 49.2], [s + 1.23, z + 61], [s + 1.36, z + 62.6]);
 }
-const LAST = FIRST + (N - 1) * PER + 1.0;
-KEYS.push([LAST + 0.6, N * STEP + 22]);
+const LAST = SPOTS[SPOTS.length - 1].s + 1.0;
+KEYS.push([LAST + 0.6, ROAD_END + 22]);
 
 export const FINALE_FROM = LAST + 0.1;
 export const FINALE_TO = LAST + 0.6;
 /** total scroll length in screens */
 export const LENGTH = LAST + 1.0;
 
-export const cardStop = (i: number) => FIRST + i * PER + 0.76;
-export const wordStop = (i: number) => FIRST + i * PER + 0.1;
-export const stationAt = (s: number) => Math.min(N - 1, Math.max(0, Math.floor((s - FIRST + 0.22) / PER)));
+export const cardStop = (i: number) => SPOTS[i].s + (SPOTS[i].perk ? 0.4 : 0.76);
+export const stationAt = (s: number) => Math.max(0, SPOTS.findLastIndex((p) => s >= p.s - 0.22));
 
 // Monotone cubic, so the camera never overshoots or backs up.
 const slopes = (() => {

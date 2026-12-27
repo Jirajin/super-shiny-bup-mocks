@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BUNDLE_PRICE, discountOf, findCoupon, FULL_PRICE, namesOf, ORDER_KEY, PERKS, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Order, type Pick } from "@/lib/program";
+import { BUNDLE_PRICE, discountOf, findCoupon, FULL_PRICE, namesOf, ORDER_KEY, perksFor, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Order, type Pick } from "@/lib/program";
 import { keepPaid, readPaid } from "@/lib/enrolments";
+import { all, clear, coin, fill, oops } from "@/lib/sound";
 import { Arrow } from "./bits";
 
 const ALL = PROGRAMS.map((p) => p.id);
@@ -43,14 +44,14 @@ export function Enrol() {
   const more = missing.length === 1 ? BUNDLE_PRICE - discountOf(BUNDLE_PRICE, coupon) - total : 0;
   const chosen = namesOf(picks);
   const full = everything ? FULL_PRICE : before;
-  const choose = (next: Pick[]) => { setPicks(next); setErrors((e) => ({ ...e, picks: undefined })); };
+  const choose = (next: Pick[]) => { if (next.length === ALL.length) all(); else if (next.length > picks.length) fill(next.length - 1); else clear(); setPicks(next); setErrors((e) => ({ ...e, picks: undefined })); };
   const flip = (id: Pick) => choose(picks.includes(id) ? picks.filter((p) => p !== id) : ALL.filter((p) => p === id || picks.includes(p)));
 
   /** Returns false when something is typed that is not a real code. */
-  const tryCode = () => {
+  const tryCode = (quiet = false) => {
     const raw = code.current?.value.trim() ?? "";
     const found = raw ? findCoupon(raw) : undefined, wrong = raw && !found ? "that code doesn\u2019t work. check the spelling." : undefined;
-    if (found) setCoupon(found);
+    if (found) { setCoupon(found); coin(); } else if (wrong && !quiet) oops();
     setErrors((x) => ({ ...x, coupon: wrong }));
     return { found, ok: !wrong };
   };
@@ -64,11 +65,11 @@ export function Enrol() {
       phone: phone ? undefined : "use an 11 digit WhatsApp number, like 01712345678.",
       group: group ? undefined : "choose the unit you are applying to.",
     };
-    const typed = coupon ? { found: coupon, ok: true } : tryCode();
+    const typed = coupon ? { found: coupon, ok: true } : tryCode(true);
     if (!typed.ok) bad.coupon = "that code doesn\u2019t work. check the spelling, or clear it.";
     setErrors(bad);
     const first = (["picks", "name", "phone", "group", "coupon"] as const).find((k) => bad[k]);
-    if (first) { form.current!.querySelector<HTMLElement>(`[data-field="${first}"] input`)?.focus(); return; }
+    if (first) { oops(); form.current!.querySelector<HTMLElement>(`[data-field="${first}"] input`)?.focus(); return; }
     const order: Order = { picks, coupon: typed.found?.code ?? "", name, phone: phone!, group };
     sessionStorage.setItem(ORDER_KEY, JSON.stringify(order));
     const paid = readPaid();
@@ -89,7 +90,7 @@ export function Enrol() {
             return (
               <div key={`${mocksOnly}`} className={on ? "on" : ""}>
                 {mocksOnly && <h3>{on ? "and with the mocks" : "add the mocks and you also get"}</h3>}
-                <ul>{PERKS.filter((p) => p.mocksOnly === mocksOnly).map((p) => <li key={p.id}><i aria-hidden="true" /><span>{p.name}{p.soon && <small>coming soon</small>}<span className="sr">{on ? ", included" : ", not included yet"}</span></span></li>)}</ul>
+                <ul>{perksFor(picks, mocksOnly).map((p) => <li key={p.id}><i aria-hidden="true" /><span>{p.name}{p.soon && <small>coming soon</small>}<span className="sr">{on ? ", included" : ", not included yet"}</span></span></li>)}</ul>
               </div>
             );
           })}
@@ -106,7 +107,7 @@ export function Enrol() {
           <label htmlFor="coupon">discount coupon</label>
           {coupon
             ? <p className="coupon-on"><span><b>{coupon.code}</b> {off ? `takes ${taka(off)} off` : "is ready"}</span><button type="button" onClick={() => setCoupon(undefined)}>remove</button></p>
-            : <div className="coupon"><input id="coupon" ref={code} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="if you have one" aria-invalid={!!errors.coupon} aria-describedby={errors.coupon ? "coupon-wrong" : undefined} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tryCode(); } }} /><button type="button" className="btn dark" onClick={tryCode}>apply</button></div>}
+            : <div className="coupon"><input id="coupon" ref={code} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="if you have one" aria-invalid={!!errors.coupon} aria-describedby={errors.coupon ? "coupon-wrong" : undefined} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tryCode(); } }} /><button type="button" className="btn dark" onClick={() => tryCode()}>apply</button></div>}
           {errors.coupon && <p id="coupon-wrong" className="wrong" role="alert">{errors.coupon}</p>}
         </div>
       </div>

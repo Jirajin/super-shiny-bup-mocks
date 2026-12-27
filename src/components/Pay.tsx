@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { keepPaid, newId, readPaid, save, type Paid } from "@/lib/enrolments";
 import { discountOf, findCoupon, namesOf, PAYMENT, priceOf, readOrder, readPhone, taka, type Order } from "@/lib/program";
+import { coin, oops, win } from "@/lib/sound";
 import { Arrow, Mascot } from "./bits";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -11,7 +12,7 @@ type Field = (typeof FIELDS)[number];
 function Copy({ text, what }: { text: string; what: string }) {
   const [state, setState] = useState("copy");
   const copy = async () => {
-    try { await navigator.clipboard.writeText(text); setState("copied"); } catch { setState("hold to copy"); }
+    try { await navigator.clipboard.writeText(text); setState("copied"); coin(); } catch { setState("hold to copy"); }
     window.setTimeout(() => setState("copy"), 1800);
   };
   return <button type="button" className={`copy${state === "copied" ? " ok" : ""}`} aria-label={`copy ${what}`} onClick={copy}><span aria-live="polite">{state}</span></button>;
@@ -53,16 +54,16 @@ export function Pay() {
     if (!/^[A-Z0-9]{8,12}$/.test(trx)) bad.trx = `copy the transaction ID from your ${way.name} message. it is letters and numbers only.`;
     setErrors(bad);
     const first = FIELDS.find((k) => bad[k]);
-    if (first) { form.current!.querySelector<HTMLElement>(`#${first}`)?.focus(); return; }
+    if (first) { oops(); form.current!.querySelector<HTMLElement>(`#${first}`)?.focus(); return; }
     const row = { name: get("name").slice(0, 120), whatsapp: order.phone, programs: order.picks, amount: total, coupon: coupon?.code ?? null, method: way.id, transaction_id: trx, sent_from: sender!, reference: get("reference").slice(0, 120), applying_to: order.group };
     // The same details keep the same id, so trying again can never save them twice.
     const body = JSON.stringify(row);
     if (attempt.current.body !== body) attempt.current = { id: newId(), body };
     setState("sending");
-    if (!(await save({ submission_id: attempt.current.id, ...row }))) { setState("failed"); return; }
+    if (!(await save({ submission_id: attempt.current.id, ...row }))) { setState("failed"); oops(); return; }
     setState("");
     const now: Paid = { way: way.id, name: row.name, reference: row.reference, sender: sender!, trx, done: true };
-    keepPaid(now); setPaid(now);
+    keepPaid(now); setPaid(now); win();
   };
 
   if (sent) return (

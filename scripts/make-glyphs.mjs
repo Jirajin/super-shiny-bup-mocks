@@ -1,5 +1,5 @@
 // Turns Anton letters into plain path data: a to z for the 3D words, plus the
-// "BUP MOCKS" wordmark, stacked on two lines. "super shiny" is small text in the page.
+// "BUP MOCKS" wordmark: one line for wide screens, two for phones. "super shiny" is small text in the page.
 import fs from "node:fs";
 import wawoff2 from "wawoff2";
 import opentype from "opentype.js";
@@ -33,6 +33,6 @@ function mark(lines, gap) {
   }
   return { d, h: Math.round(y - gap) };
 }
-const out = { glyphs, mark: mark(["BUP", "MOCKS"], 34) };
+const out = { glyphs, wide: mark(["BUP MOCKS"], 0), tall: mark(["BUP", "MOCKS"], 34) };
 fs.writeFileSync(new URL("../src/lib/glyphs.json", import.meta.url), JSON.stringify(out));
-console.log("wordmark height", out.mark.h);
+console.log("wordmark height", out.wide.h, out.tall.h);

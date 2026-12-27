@@ -4,7 +4,7 @@ import {
   Points, PointsMaterial, Scene, ShadowMaterial, ShapePath, WebGLRenderer, type Shape,
 } from "three";
 import glyphs from "./glyphs.json";
-import { CARD_Z, cardTilt, clamp, ease, mix, STEP, WORD_Z, type Frame, type Rise } from "./path";
+import { cardTilt, clamp, ease, mix, ROAD_END, SPOTS, type Frame, type Rise } from "./path";
 import { propGeometry } from "./props";
 import { CREAM, RED, STATIONS, VOID } from "./stations";
 
@@ -50,9 +50,9 @@ export function createWorld(canvas: HTMLCanvasElement) {
     scene.add(m);
     return m;
   };
-  const end = STATIONS.length * STEP;
+  const end = ROAD_END;
   floor(ROAD, -140, 0, flat(RED));
-  STATIONS.forEach((s, i) => floor(ROAD, i * STEP, (i + 1) * STEP + (i === STATIONS.length - 1 ? 80 : 0), flat(s.color)));
+  STATIONS.forEach((s, i) => floor(ROAD, SPOTS[i].z, SPOTS[i].end + (i === STATIONS.length - 1 ? 80 : 0), flat(s.color)));
   // In the hero the road is as wide as the screen, then it narrows.
   const wide = floor(1, -140, 14, flat(RED), 0.02);
 
@@ -72,8 +72,8 @@ export function createWorld(canvas: HTMLCanvasElement) {
   const dashes: number[] = [];
   const ticks: number[] = [];
   for (let z = -4; z < end; z += 2.2) {
-    const local = ((z % STEP) + STEP) % STEP;
-    if (z < 0 || local < 9 || (local > 21 && local < 25)) dashes.push(z);
+    const spot = SPOTS.find((p) => z >= p.z && z < p.end), local = z - (spot?.z ?? 0);
+    if (!spot || local < 9 || (!spot.perk && local > 21 && local < 25)) dashes.push(z);
   }
   for (let z = -60; z < end + 40; z += 1.5) ticks.push(z);
   const inst = (w: number, d: number, at: [number, number][], color: string, opacity: number) => {
@@ -85,7 +85,7 @@ export function createWorld(canvas: HTMLCanvasElement) {
     scene.add(m);
     return mat;
   };
-  const lastZ = (STATIONS.length - 1) * STEP;
+  const lastZ = SPOTS[SPOTS.length - 1].z;
   const dashMat = inst(0.16, 1, dashes.filter((z) => z < lastZ).map((z) => [0, z]), CREAM, 0.9);
   inst(0.16, 1, dashes.filter((z) => z >= lastZ).map((z) => [0, z]), "#D9C99A", 1);
   const tickMat = inst(0.5, 0.07, ticks.flatMap((z) => [[-ROAD / 2 - 0.7, z], [ROAD / 2 + 0.7, z]] as [number, number][]), CREAM, 0.45);
@@ -100,10 +100,14 @@ export function createWorld(canvas: HTMLCanvasElement) {
   twin.castShadow = true;
   scene.add(twin);
 
-  type Stop = { word: Group; prop: LineSegments; z: number; width: number };
+  type Stop = { word?: Group; prop: LineSegments; width: number };
   const stops: Stop[] = [];
   const build = (i: number) => {
-    const s = STATIONS[i], z = i * STEP;
+    const s = STATIONS[i];
+    const prop = new LineSegments(propGeometry(s.key), new LineBasicMaterial({ color: CREAM, transparent: true, opacity: 0.8 }));
+    scene.add(prop);
+    stops[i] = { prop, width: 1 };
+    if (!s.word) return;
     const { shapes, width } = wordShapes(s.word);
     const geo = new ExtrudeGeometry(shapes, { depth: 0.3, bevelEnabled: false, curveSegments: 7 });
     geo.translate(-width / 2, 0.02, -0.15);
@@ -113,11 +117,10 @@ export function createWorld(canvas: HTMLCanvasElement) {
     mesh.scale.setScalar(size);
     const word = new Group();
     word.rotation.order = "YXZ";
-    word.position.set(0, 0.06, z + WORD_Z);
+    word.position.set(0, 0.06, SPOTS[i].word);
     word.add(mesh);
-    const prop = new LineSegments(propGeometry(s.key), new LineBasicMaterial({ color: CREAM, transparent: true, opacity: 0.8 }));
-    scene.add(word, prop);
-    stops[i] = { word, prop, z, width: width * size };
+    scene.add(word);
+    stops[i] = { word, prop, width: width * size };
   };
   // Two stops now, the rest one per idle slice, so the first frame is not held up.
   build(0);
@@ -144,26 +147,27 @@ export function createWorld(canvas: HTMLCanvasElement) {
       sun.target.position.set(0, 0, f.z - 18);
       catcher.position.z = f.z - 26;
 
-      const near = Math.max(0, Math.floor((f.z - CARD_Z + 3) / STEP)), nd = f.z - (near * STEP + CARD_Z);
-      twin.visible = near < STATIONS.length && nd > -3 && nd < 30;
-      twin.position.set(0, 0.08, near * STEP + CARD_Z);
-      twin.rotation.x = cardTilt(rise.card[Math.min(near, STATIONS.length - 1)].x);
+      const near = Math.max(0, SPOTS.findLastIndex((p) => f.z >= p.card - 3)), nd = f.z - SPOTS[near].card;
+      twin.visible = nd > -3 && nd < 30;
+      twin.position.set(0, 0.08, SPOTS[near].card);
+      twin.rotation.x = cardTilt(rise.card[near].x);
 
       for (let i = 0; i < stops.length; i++) {
         const s = stops[i];
         if (!s) continue;
-        const d = f.z - (s.z + WORD_Z);
-        const up = rise.word[i].x;
-        s.word.visible = d > 0 && d < 95;
-        s.word.rotation.set((-Math.PI / 2) * (1 - up), -0.36 * up, 0);
-        // On a phone the word shrinks to the visible road.
-        const room = f.narrow ? clamp((f.w / f.h) * 21.5, 5, 12.5) : 12.5;
-        s.word.scale.setScalar(Math.min(1, room / s.width));
+        if (s.word) {
+          const d = f.z - SPOTS[i].word, up = rise.word[i].x;
+          s.word.visible = d > 0 && d < 95;
+          s.word.rotation.set((-Math.PI / 2) * (1 - up), -0.36 * up, 0);
+          // On a phone the word shrinks to the visible road.
+          const room = f.narrow ? clamp((f.w / f.h) * 21.5, 5, 12.5) : 12.5;
+          s.word.scale.setScalar(Math.min(1, room / s.width));
+        }
 
-        const dc = f.z - (s.z + CARD_Z);
+        const dc = f.z - SPOTS[i].card;
         s.prop.visible = dc > 1 && dc < 27;
         const grow = rise.prop[i].x;
-        s.prop.position.set(f.narrow ? -2.5 : -Math.min(11.4, (f.w / f.h) * 9.27 - 2.6), f.narrow ? 9.6 : 4.6, s.z + CARD_Z - 6);
+        s.prop.position.set(f.narrow ? -2.5 : -Math.min(11.4, (f.w / f.h) * 9.27 - 2.6), f.narrow ? 9.6 : 4.6, SPOTS[i].card - 6);
         s.prop.scale.setScalar((f.narrow ? 0.72 : 1.15) * Math.max(0.001, grow));
         s.prop.rotation.set(0.12, 0.95 - dc * 0.045, 0);
         (s.prop.material as LineBasicMaterial).opacity = 0.85 * (1 - ease(dc, 16, 25));

@@ -3,10 +3,11 @@ import "@fontsource/anton/latin-400.css";
 import "@fontsource-variable/nunito/wght.css";
 import "@fontsource/space-mono/latin-400.css";
 import "./globals.css";
+import { Sounds } from "@/components/Sounds";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const title = "Super Shiny BUP Mocks · two marathon classes and five mocks";
-const description = "A two week program for BUP FBS and BBA General by three IBAites: Super Shiny BUP English, Super Shiny BUP Math and five mock tests, 2 to 15 January.";
+const description = "A two week program for BUP FBS and BBA General by three IBAites: Super Shiny BUP English Session, Super Shiny BUP Math Session and five mock tests, 2 to 15 January.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://jirajin.github.io"),
@@ -19,5 +20,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#D9082C", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function Root({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body>{children}<Sounds /></body></html>;
 }

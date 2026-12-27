@@ -1,12 +1,11 @@
 import { CONTACT, TEAM } from "@/lib/program";
 import { Mascot } from "./bits";
-import { Perks } from "./Perks";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const ASKED: [string, string][] = [
   ["i haven't started yet. is this for me?", "yes. both marathons begin from the basics, so you can come in from scratch."],
   ["is it for FBS or for BBA General?", "both. the classes and the mocks are made for BUP FBS and BUP BBA General."],
-  ["can i take just one part?", "yes. take English, Math or the mocks alone, or put them together. the enrol page shows the price as you choose."],
+  ["can i take just one part?", "yes. take the English session, the Math session or the mocks alone, or put them together. the enrol page shows the price as you choose."],
   ["how do i pay?", "by bKash or Nagad. choose your program first, then we show you the number and exactly how much to send."],
   ["what is the question analysis?", "our breakdown of BUP's past questions: the patterns and the statistics behind them. it is free, and only our students get it."],
 ];
@@ -14,7 +13,6 @@ const ASKED: [string, string][] = [
 export function Content() {
   return (
     <>
-      <Perks />
       <section className="who" id="who">
         <div className="wrap">
           <h2>brought to you by</h2>

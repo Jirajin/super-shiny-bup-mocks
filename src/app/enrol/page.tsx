@@ -4,7 +4,7 @@ import { Enrol } from "@/components/Enrol";
 import { Foot } from "@/components/Content";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-export const metadata: Metadata = { title: "Enrol · Super Shiny BUP Mocks", description: "Choose Super Shiny BUP English, Super Shiny BUP Math, the five mocks, or all three together for 4,500 taka.", alternates: { canonical: `${base}/enrol/` } };
+export const metadata: Metadata = { title: "Enrol · Super Shiny BUP Mocks", description: "Choose Super Shiny BUP English Session, Super Shiny BUP Math Session, the five mocks, or all three together for 4,500 taka.", alternates: { canonical: `${base}/enrol/` } };
 
 export default function Page() {
   return (
