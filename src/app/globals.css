@@ -176,3 +176,11 @@ fieldset { border: 0; padding: 0; min-width: 0; } .sheet h1 { font-size: clamp(3
 @media (max-height: 480px) and (min-aspect-ratio: 0.85) { .hero h1 { font-size: 25px; } }
 /* both session names break the same way: "Super Shiny BUP" over "English Session" */
 .option strong { max-width: 8.6em; text-wrap: balance; }
+/* the ending names each session, then its day and time, one under the other */
+.sum span { display: block; text-wrap: balance; } .sum span + span { margin-top: .55em; } .sum b { display: block; font-weight: 900; } .sum em { font-style: normal; white-space: nowrap; }
+@media (min-width: 600px) { .sum { max-width: none; display: grid; grid-template-columns: auto auto; justify-content: center; gap: .55em 2.6em; } .sum span + span { margin-top: 0; } .sum span:last-child { grid-column: 1 / -1; } }
+@media (max-width: 360px) { .finale h2 { font-size: min(12.4vw, 11svh); } .sum { font-size: 16px; } }
+@media (max-height: 600px) { .finale { padding-top: 88px; } .crowd { display: none; } } @media (max-height: 680px) and (min-width: 600px) { .crowd { display: none; } }
+@media (max-height: 480px) { .finale { padding-top: 78px; } } @media (max-height: 480px) and (min-width: 600px) { .finale h2 { font-size: min(5.6vw, 18svh); } .finale h2 span { display: inline-block; margin: 0 .12em; } }
+/* squarer desktop windows have no room between the card and the stop list, so the note moves into the card */
+@media (max-aspect-ratio: 1.56) { .side-note { display: none; } .card-note { display: block; } }

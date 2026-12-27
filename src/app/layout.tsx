@@ -6,7 +6,7 @@ import "./globals.css";
 import { Sounds } from "@/components/Sounds";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const title = "Super Shiny BUP Mocks · two marathon classes and five mocks";
+const title = "Super Shiny BUP Mocks · two marathon sessions and five mocks";
 const description = "A two week program for BUP FBS and BBA General by three IBAites: Super Shiny BUP English Session, Super Shiny BUP Math Session and five mock tests, 2 to 15 January.";
 
 export const metadata: Metadata = {

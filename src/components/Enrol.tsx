@@ -9,12 +9,12 @@ const ALL = PROGRAMS.map((p) => p.id);
 const GROUPS = ["BUP FBS", "BUP BBA General", "both"];
 type Errors = { picks?: string; name?: string; phone?: string; group?: string; coupon?: string };
 
-function Bubble({ letter, name, detail, when, price, was, on, onChange, big }: { letter: string; name: string; detail: string; when?: string; price: number; was?: number; on: boolean; onChange: () => void; big?: boolean }) {
+function Bubble({ letter, name, detail, when, time, price, was, on, onChange, big }: { letter: string; name: string; detail: string; when?: string; time?: string; price: number; was?: number; on: boolean; onChange: () => void; big?: boolean }) {
   return (
     <label className={`option${on ? " on" : ""}${big ? " all" : ""}`}>
       <input className="sr" type="checkbox" checked={on} onChange={onChange} />
       <span className="bubble" aria-hidden="true"><i /><b>{letter}</b></span>
-      <span className="option-text"><strong>{name}</strong><span>{detail}{when && <>, <em>{when}</em></>}</span></span>
+      <span className="option-text"><strong>{name}</strong><span>{detail}{when && <>, <em>{when}{time && ","}</em></>}{time && <> <em>{time}</em></>}</span></span>
       <span className="option-price">{was && <s>{was.toLocaleString("en-US")}</s>}{price.toLocaleString("en-US")} <small>taka</small></span>
     </label>
   );
@@ -81,7 +81,7 @@ export function Enrol() {
     <form className="sheet" ref={form} noValidate onSubmit={submit}>
       <fieldset data-field="picks" aria-describedby="picks-note">
         <legend><h1>what do you need for BUP?</h1></legend>
-        {PROGRAMS.map((p) => <Bubble key={p.id} letter={p.letter} name={p.name} detail={p.about} when={p.when} price={p.price} on={picks.includes(p.id)} onChange={() => flip(p.id)} />)}
+        {PROGRAMS.map((p) => <Bubble key={p.id} letter={p.letter} name={p.name} detail={p.about} when={p.when} time={p.time} price={p.price} on={picks.includes(p.id)} onChange={() => flip(p.id)} />)}
         <Bubble big letter="D" name="all of the above" detail={`you save ${taka(SAVING)}`} price={BUNDLE_PRICE} was={FULL_PRICE} on={everything} onChange={() => choose(everything ? [] : ALL)} />
         <div id="picks-note" className="gift">
           <h2>free with your choice</h2>

@@ -2,9 +2,9 @@
 
 export type Pick = "maths" | "english" | "mocks";
 
-export const PROGRAMS: { id: Pick; letter: string; name: string; short: string; when: string; about: string; price: number }[] = [
-  { id: "english", letter: "A", name: "Super Shiny BUP English Session", short: "the English session", when: "Saturday 2 January", about: "about 6 hours", price: 1000 },
-  { id: "maths", letter: "B", name: "Super Shiny BUP Math Session", short: "the Math session", when: "Sunday 3 January", about: "about 6 hours", price: 1000 },
+export const PROGRAMS: { id: Pick; letter: string; name: string; short: string; when: string; time?: string; about: string; price: number }[] = [
+  { id: "english", letter: "A", name: "Super Shiny BUP English Session", short: "Super Shiny BUP English Session", when: "Saturday 2 January", time: "4 p.m. to 10 p.m.", about: "about 6 hours", price: 1000 },
+  { id: "maths", letter: "B", name: "Super Shiny BUP Math Session", short: "Super Shiny BUP Math Session", when: "Sunday 3 January", time: "4 p.m. to 10 p.m.", about: "about 6 hours", price: 1000 },
   { id: "mocks", letter: "C", name: "five mock tests", short: "the mocks", when: "4 to 15 January", about: "FBS and BBA General", price: 3000 },
 ];
 
@@ -49,7 +49,7 @@ export const ORDER_KEY = "super-shiny-order";
 export function readOrder(): Order | null {
   try { const o = JSON.parse(sessionStorage.getItem(ORDER_KEY) ?? "null"); return o && Array.isArray(o.picks) && o.picks.length ? o : null; } catch { return null; }
 }
-export const namesOf = (picks: Pick[]) => (picks.length === PROGRAMS.length ? "all three programs" : picks.length === 2 && !picks.includes("mocks") ? "Super Shiny BUP English and Math Sessions" : PROGRAMS.filter((p) => picks.includes(p.id)).map((p) => p.name).join(" and "));
+export const namesOf = (picks: Pick[]) => (picks.length === PROGRAMS.length ? "all three programs" : PROGRAMS.filter((p) => picks.includes(p.id)).map((p) => p.name).join(" and "));
 
 /** 01712345678, +880 1712-345678 and Bangla digits all become 01712345678. */
 export function readPhone(raw: string) {

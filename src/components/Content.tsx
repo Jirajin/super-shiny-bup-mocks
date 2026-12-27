@@ -1,11 +1,13 @@
-import { CONTACT, TEAM } from "@/lib/program";
+import { CONTACT, PROGRAMS, TEAM } from "@/lib/program";
 import { Mascot } from "./bits";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const [ENGLISH, MATH] = PROGRAMS;
 const ASKED: [string, string][] = [
-  ["i haven't started yet. is this for me?", "yes. both marathons begin from the basics, so you can come in from scratch."],
-  ["is it for FBS or for BBA General?", "both. the classes and the mocks are made for BUP FBS and BUP BBA General."],
-  ["can i take just one part?", "yes. take the English session, the Math session or the mocks alone, or put them together. the enrol page shows the price as you choose."],
+  ["i haven't started yet. is this for me?", "yes. both sessions begin from the basics, so you can come in from scratch."],
+  ["is it for FBS or for BBA General?", "both. the sessions and the mocks are made for BUP FBS and BUP BBA General."],
+  ["when are the two sessions?", `${ENGLISH.name} is on ${ENGLISH.when}. ${MATH.name} is on ${MATH.when}. each one runs from ${ENGLISH.time}, ${ENGLISH.about}.`],
+  ["can i take just one part?", `yes. take ${ENGLISH.name}, ${MATH.name} or the mocks alone, or put them together. the enrol page shows the price as you choose.`],
   ["how do i pay?", "by bKash or Nagad. choose your program first, then we show you the number and exactly how much to send."],
   ["what is the question analysis?", "our breakdown of BUP's past questions: the patterns and the statistics behind them. it is free, and only our students get it."],
 ];
@@ -45,7 +47,7 @@ export function Foot({ cta = false }: { cta?: boolean }) {
     <footer className="foot">
       <div className="wrap">
         <div className="foot-top">
-          <h2>{cta ? "english starts on Saturday 2 January." : "ask us anything first."}</h2>
+          <h2>{cta ? `${ENGLISH.name.replace("English Session", "English\u00a0Session")} starts on ${ENGLISH.when} at 4 p.m.` : "ask us anything first."}</h2>
           {cta && <a className="btn light" href={`${base}/enrol/?pick=all`}>enrol now</a>}
         </div>
         <ul className="contact">
