@@ -1,5 +1,5 @@
-:HL["/super-shiny-bup-mocks/_next/static/chunks/06-htofe3u274.css","style"]
+:HL["/super-shiny-bup-mocks/_next/static/chunks/0pg1oxwoi7r6p.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"enrol","h":96,"c":"$Q2"}]]
-0:{"b":"56bzjWZbXfIQWr22b8laK","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"E6LtRyehWRD0wh2nyRix1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
