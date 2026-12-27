@@ -6,7 +6,7 @@ import "./globals.css";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const title = "Super Shiny BUP Mocks · two marathon classes and five mocks";
-const description = "A two week program for BUP FBS and BBA General by three IBAites: an english marathon, a maths marathon and five mock tests, 2 to 15 January. All three for 4,500 taka.";
+const description = "A two week program for BUP FBS and BBA General by three IBAites: Super Shiny BUP English, Super Shiny BUP Math and five mock tests, 2 to 15 January.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://jirajin.github.io"),

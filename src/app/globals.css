@@ -73,7 +73,6 @@ canvas.gone { visibility: hidden; }
 .hero { position: absolute; inset: 0 0 auto; height: 100svh; color: var(--cream); }
 .hero-top { position: absolute; top: calc(max(16px, env(safe-area-inset-top)) + 60px + clamp(16px, 3svh, 34px)); inset-inline: var(--pad); text-align: center; }
 .hero h1 { font-size: clamp(24px, min(2.4vw, 4.4svh), 38px); line-height: 1.1; color: var(--gold); }
-.m-tall, .tall .m-wide { display: none; } .tall .m-tall { display: inline; }
 .gloss { animation: gloss 1.5s .25s var(--out) both; } @keyframes gloss { from { transform: translateX(-1100px); } }
 .hero-cta { position: absolute; inset-inline: var(--pad); bottom: max(1.2svh, 6px); display: flex; flex-direction: column; align-items: center; color: var(--ink); text-align: center; }
 .hero-cta p { margin-bottom: clamp(10px, 1.9svh, 18px); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.35; font-weight: 700; text-wrap: balance; } .hero-cta .promise { margin-bottom: 4px; font: 400 clamp(21px, min(2vw, 3.6svh), 32px)/1.2 var(--display); }
@@ -87,8 +86,8 @@ canvas.gone { visibility: hidden; }
 
 /* finale */
 .finale { position: absolute; inset: 0; visibility: hidden; background: var(--cream); display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(100px, 17svh, 190px) var(--pad) calc(100lvh - 100svh); }
-.finale h2 { font-size: min(9vw, 16svh, 136px); line-height: 1; } .finale h2 span { display: block; margin-top: .06em; color: var(--red); }
-.sum { margin-top: clamp(16px, 2.6svh, 26px); font-size: clamp(17px, 1.6vw, 22px); font-weight: 700; text-wrap: balance; } .sum s, .total-price s { white-space: nowrap; } .sum s { text-decoration-color: var(--red); text-decoration-thickness: 3px; }
+.finale h2 { font-size: min(9vw, 12.5svh, 128px); line-height: 1.04; } .finale h2 span { display: block; } .finale h2 span:last-child { color: var(--red); }
+.sum { max-width: 34em; margin-top: clamp(16px, 2.6svh, 26px); font-size: clamp(17px, 1.6vw, 22px); font-weight: 700; text-wrap: balance; } .sum s, .total-price s { white-space: nowrap; } .sum s { text-decoration-color: var(--red); text-decoration-thickness: 3px; }
 .finale-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 26px; margin-top: clamp(18px, 3.6svh, 36px); } .plain-link { padding: 13px 4px; font-size: 18px; font-weight: 800; }
 .crowd { margin-top: auto; width: min(900px, 100%, 92svh); display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(6px, 2.4vw, 40px); border-bottom: 4px dotted var(--ink); overflow: hidden; padding: 0 8px; max-height: 24svh; align-items: end; margin-bottom: clamp(18px, 4svh, 44px); }
 .crowd > div { transform: translateY(105%); transition: transform .7s var(--out) calc(var(--i) * 55ms); } .in .crowd > div { transform: translateY(5%); }
@@ -133,7 +132,7 @@ fieldset { border: 0; padding: 0; min-width: 0; } .sheet h1 { font-size: clamp(3
 .total-note { font-size: 16px; font-weight: 700; } .total-note button { min-height: 44px; margin: -8px 0; font-weight: 900; text-decoration: underline; text-underline-offset: 4px; text-align: left; } .total .btn { flex: none; }
 .slip { display: block; max-width: 720px; } .slip h1:focus { outline: 0; box-shadow: none; } .slip > p { font-size: 19px; font-weight: 700; line-height: 1.5; } .slip dl { margin: 28px 0; } .slip dl div { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-top: 2px dotted #a8987a; font-size: 18px; } .slip dt { font-weight: 700; } .slip dd { font-weight: 900; text-align: right; overflow-wrap: anywhere; } .slip-go { display: flex; flex-wrap: wrap; gap: 14px; } .btn.light-ink { background: transparent; color: var(--ink); }
 @media (max-width: 860px) {
-  .sheet { grid-template-columns: minmax(0, 1fr); border-radius: 20px; padding: 24px 20px; } .details { margin-top: 38px; } .option { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 4px 11px; } .bubble { width: 46px; height: 46px; } .enrol { padding-inline: 12px; } .enrol-home { margin-left: 8px; } .option strong { font-size: clamp(20px, 6.1vw, 25px); white-space: nowrap; } .option-price { font-size: 26px; line-height: 1; } .option-price small { display: block; font: 800 15px var(--body); } .option { padding: 11px 0; } .sheet h1 { font-size: 36px; margin-bottom: 10px; } .total-price s { display: none; } .option.all { margin-inline: -10px; padding: 16px 9px; }
+  .sheet { grid-template-columns: minmax(0, 1fr); border-radius: 20px; padding: 24px 20px; } .details { margin-top: 38px; } .option { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 4px 11px; } .bubble { width: 46px; height: 46px; } .enrol { padding-inline: 12px; } .enrol-home { margin-left: 8px; } .option strong { font-size: clamp(20px, 6.1vw, 25px); } .option-price { font-size: 26px; line-height: 1; } .option-price small { display: block; font: 800 15px var(--body); } .option { padding: 11px 0; } .sheet h1 { font-size: 36px; margin-bottom: 10px; } .total-price s { display: none; } .option.all { margin-inline: -10px; padding: 16px 9px; }
   .total { margin: 28px -20px -24px; padding-inline: 20px; } .total .btn.big { min-width: 0; padding: 0 22px; } .asked .wrap { grid-template-columns: 1fr; } .contact { grid-template-columns: 1fr; gap: 14px; }
 }
 .paper { max-width: 720px; min-height: 100svh; margin: auto; padding: 12vh var(--pad); font-size: 19px; line-height: 1.6; font-weight: 600; } .paper h1 { font-size: clamp(52px, 10vw, 96px); line-height: 1; color: var(--red); margin: 26px 0 30px; } .paper p { margin-top: 18px; } .paper-home { display: inline-block; padding: 10px 0; font-weight: 800; }
@@ -141,7 +140,7 @@ fieldset { border: 0; padding: 0; min-width: 0; } .sheet h1 { font-size: clamp(3
 @media (max-height: 480px) { .nav { top: 8px; padding: 2px; } .hero-top { top: 66px; } .btn.big { min-height: 48px; } .crowd { display: none; } .finale { padding-top: 70px; } }
 /* under 1100 the side note has no room, so the note lives inside the card */
 @media (max-width: 1100px), (max-aspect-ratio: 1.2) { .side-note, .index { display: none; } .card-note { display: block; } }
-@media (max-aspect-ratio: 0.85) { .card-cta { min-height: 130px; } .card { gap: 22px; } .hero h1 { font-size: clamp(24px, min(6.6vw, 4.2svh), 46px); } .hero-cta p { font-size: clamp(16px, 2.3vw, 20px); } .hero-cta .promise { font-size: clamp(20px, min(5.6vw, 3.6svh), 36px); } .finale h2 { font-size: min(14.5vw, 13svh); } }
+@media (max-aspect-ratio: 0.85) { .card-cta { min-height: 130px; } .card { gap: 22px; } .hero h1 { font-size: clamp(24px, min(6.6vw, 4.2svh), 46px); } .hero-cta p { font-size: clamp(16px, 2.3vw, 20px); } .hero-cta .promise { font-size: clamp(20px, min(5.6vw, 3.6svh), 36px); } .finale h2 { font-size: min(14vw, 11svh); } }
 @media (max-width: 760px) {
   .nav-link { padding: 13px 8px; font-size: 15px; } .nav { gap: 0; } .nav .btn { font-size: 15px; padding: 0 15px; }
   .hero .btn.big, .finale .btn.big { min-width: 250px; }
@@ -173,3 +172,9 @@ fieldset { border: 0; padding: 0; min-width: 0; } .sheet h1 { font-size: clamp(3
 .perk-art { max-width: 600px; } .perk-practice .perk-art { display: flex; align-items: flex-end; gap: 6%; } .perk-practice .perk-art svg { flex: none; width: min(46%, 216px); } .perk-practice .perk-art .mascot { width: min(34%, 150px); }
 .gift h2 { margin-bottom: 8px; font-size: 24px; } .gift li { display: flex; align-items: flex-start; gap: 12px; padding: 6px 0; line-height: 1.35; } .gift i { flex: none; width: 22px; height: 22px; margin-top: 1px; border: 3px solid var(--ink); border-radius: 50%; transition: background-color .25s, border-color .25s; } .gift .on i { background: var(--picked); border-color: var(--picked); } .gift h3 { margin: 12px 0 2px; font: 800 16px/1.4 var(--body); } .gift div:not(.on) > ul { color: #6a5c50; } .gift div:not(.on) i { border-color: #8d7d6c; } .gift small { margin-left: 8px; font-size: 15px; font-weight: 700; color: #6a5c50; white-space: nowrap; }
 @media (max-width: 860px) { .perks ul { grid-template-columns: minmax(0, 1fr); } .perk-fixit .perk-art svg { width: 88%; } }
+/* wide screens: the promise and the button share one row, so the wordmark gets the height */
+@media (min-aspect-ratio: 0.85) and (min-width: 761px) {
+  .hero h1 { font-size: clamp(34px, min(5.6vw, 9svh), 92px); line-height: 1; }
+  .hero-cta { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: clamp(32px, 4vw, 64px); } .hero-cta > div { width: min-content; text-align: left; } .hero-cta p { margin-bottom: 0; } .hero-cta .promise { margin-bottom: 2px; font-size: clamp(25px, min(2.3vw, 4.2svh), 40px); white-space: nowrap; } .hint { grid-column: 1 / -1; justify-self: center; margin-top: clamp(2px, 1svh, 12px); }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 0.85) { .hero h1 { font-size: 25px; } }

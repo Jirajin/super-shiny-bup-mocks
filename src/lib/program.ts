@@ -3,8 +3,8 @@
 export type Pick = "maths" | "english" | "mocks";
 
 export const PROGRAMS: { id: Pick; letter: string; name: string; short: string; when: string; about: string; price: number }[] = [
-  { id: "english", letter: "A", name: "english marathon", short: "english", when: "Saturday 2 January", about: "about 6 hours", price: 1000 },
-  { id: "maths", letter: "B", name: "maths marathon", short: "maths", when: "Sunday 3 January", about: "about 6 hours", price: 1000 },
+  { id: "english", letter: "A", name: "Super Shiny BUP English", short: "english", when: "Saturday 2 January", about: "about 6 hours", price: 1000 },
+  { id: "maths", letter: "B", name: "Super Shiny BUP Math", short: "math", when: "Sunday 3 January", about: "about 6 hours", price: 1000 },
   { id: "mocks", letter: "C", name: "five mock tests", short: "the mocks", when: "4 to 15 January", about: "FBS and BBA General", price: 3000 },
 ];
 

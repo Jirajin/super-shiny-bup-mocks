@@ -15,7 +15,7 @@ const Report = () => (
     <g transform="rotate(-3 320 280)">
       <rect x="92" y="40" width="470" height="486" rx="22" fill={PALE} {...S} /><rect x="70" y="26" width="470" height="486" rx="22" fill={CREAM} {...S} />
       <text x="104" y="86" className="art-text big">your report</text>
-      {[["english", 300, 44], ["maths", 214, 104], ["GK", 262, 26]].map(([t, w, lost], i) => (
+      {[["english", 300, 44], ["math", 214, 104], ["GK", 262, 26]].map(([t, w, lost], i) => (
         <g key={t} transform={`translate(104 ${128 + i * 58})`}>
           <text y="24" className="art-text">{t}</text>
           <rect x="112" width={w} height="32" rx="8" fill={GREEN} {...S} strokeWidth="4" /><rect x={112 + +w - +lost} width={lost} height="32" rx="8" fill={RED} {...S} strokeWidth="4" />

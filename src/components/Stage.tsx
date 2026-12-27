@@ -4,13 +4,13 @@ import { Matrix4, PerspectiveCamera, Vector3 } from "three";
 import glyphs from "@/lib/glyphs.json";
 import { CARD_Z, cardStop, cardTilt, cardUp, Rise, wordUp, clamp, ease, FINALE_FROM, FINALE_TO, HERO_WORD_Z, LEAN, LENGTH, PAINT_Z, mix, placeCamera, project, stationAt, STEP, WORD_Z } from "@/lib/path";
 import { pop, setSound, thud } from "@/lib/sound";
-import { BUNDLE_PRICE, FULL_PRICE, SAVING, taka } from "@/lib/program";
+import { PROGRAMS } from "@/lib/program";
 import { GOLD, CREAM, RED, STATIONS } from "@/lib/stations";
 import { createWorld, type World } from "@/lib/world";
 import { Art } from "./Art";
 import { Arrow, Mascot, Speaker } from "./bits";
 
-const MARKS = { wide: glyphs.wide, tall: glyphs.tall };
+const MARK = glyphs.mark;
 const CARD_H = 9.5;
 const JUMP = "road:jump";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -125,15 +125,17 @@ export function Stage() {
       const showMark = base.depth < 46;
       mark.current!.style.visibility = showMark ? "visible" : "hidden";
       if (showMark) {
-        const shape = f.narrow ? MARKS.tall : MARKS.wide, ratio = shape.h / 1000;
-        const crest = Math.min(vis * (f.narrow ? 0.8 : 0.84), ctaTop - 16), room = crest - heroTopEnd - vis * (f.narrow ? 0 : 0.005);
-        const wide = f.narrow ? w * 0.9 : w * 0.88, hh = Math.min(room, wide * ratio * (f.narrow ? 1.3 : 1.95)), hw = Math.min(wide, (hh / ratio) * 1.25);
+        const ratio = MARK.h / 1000;
+        const crest = Math.min(vis * (f.narrow ? 0.8 : 0.84), ctaTop - (f.narrow ? 16 : Math.max(18, vis * 0.032))), room = crest - heroTopEnd - vis * (f.narrow ? 0 : 0.005);
+        // A phone stretches the letters up to fill its height. Wider screens keep them close to their natural shape.
+        const wide = w * 0.9, hh = Math.min(f.narrow ? room : Math.min(room, vis * 0.47), wide * ratio * 1.3), hw = Math.min(wide, (hh / ratio) * (f.narrow ? 1.25 : mix(1.1, 1.3, ease(w / vis, 1.5, 2.2))));
+        // On wide screens the two title lines stay together and the spare height goes above them.
+        heroTop.current!.style.transform = f.narrow ? "" : `translateY(${Math.max(0, room - hh - vis * 0.012)}px)`;
         const e = ease(f.pull, 0, 0.75), W = mix(hw, 8 * base.unit, e), H = mix(hh, 8 * base.unit * ratio, e), y = mix(crest + vis * 0.028, base.y, e); // the hill covers this much of the letters
-        const at = `translate(${w / 2 - W / 2} ${y - H}) scale(${W / 1000} ${H / shape.h})`;
+        const at = `translate(${w / 2 - W / 2} ${y - H}) scale(${W / 1000} ${H / MARK.h})`;
         cream.setAttribute("transform", at); over.setAttribute("transform", at);
-        mark.current!.classList.toggle("tall", f.narrow);
         const ry = vis * 0.42, cy = crest + ry + ease(f.pull, 0, 0.42) * vis * 0.5;
-        hills.forEach((el, i) => { el.setAttribute("cx", `${w / 2}`); el.setAttribute("cy", `${i ? cy : cy - Math.max(6, vis * 0.009)}`); el.setAttribute("rx", `${Math.max(w * 0.8, hw * 1.9)}`); el.setAttribute("ry", `${ry}`); });
+        hills.forEach((el, i) => { el.setAttribute("cx", `${w / 2}`); el.setAttribute("cy", `${i ? cy : cy - Math.max(6, vis * 0.009)}`); el.setAttribute("rx", `${Math.max(w, hw * 1.9)}`); el.setAttribute("ry", `${ry}`); });
         mark.current!.style.opacity = `${1 - ease(base.depth, 36, 46)}`;
       }
 
@@ -221,14 +223,14 @@ export function Stage() {
           <svg className="mark" ref={mark} aria-hidden="true">
             <defs>
               <clipPath id="hill"><ellipse /></clipPath>
-              <clipPath id="letters"><path className="m-wide" d={MARKS.wide.d} /><path className="m-tall" d={MARKS.tall.d} /></clipPath>
+              <clipPath id="letters"><path d={MARK.d} /></clipPath>
             </defs>
             <g className="mark-cream">
-              <path className="m-wide" d={MARKS.wide.d} fill={GOLD} /><path className="m-tall" d={MARKS.tall.d} fill={GOLD} />
+              <path d={MARK.d} fill={GOLD} />
               <g clipPath="url(#letters)"><g className="gloss" fill="#fff"><path d="M196-40h38L74 1140H36Z" /><path d="M252-40h13L105 1140H92Z" /><path d="M772-40h46L658 1140h-46Z" /><path d="M838-40h14L692 1140h-14Z" /></g></g>
             </g>
             {/* a thin shade on the letters only, then the hill in front of them */}
-            <g clipPath="url(#hill)"><g className="mark-shade" fill="#1D0F0A" fillOpacity=".3"><path className="m-wide" d={MARKS.wide.d} /><path className="m-tall" d={MARKS.tall.d} /></g></g>
+            <g clipPath="url(#hill)"><g className="mark-shade" fill="#1D0F0A" fillOpacity=".3"><path d={MARK.d} /></g></g>
             <ellipse fill={CREAM} />
           </svg>
 
@@ -257,8 +259,10 @@ export function Stage() {
               <h1>super shiny <span className="sr">BUP Mocks</span></h1>
             </div>
             <div className="hero-cta" ref={cta}>
-              <p className="promise">from scratch to exam ready in two weeks.</p>
-              <p>two marathon classes and five mocks for BUP FBS and BBA General. 2 to 15 January.</p>
+              <div>
+                <p className="promise">from scratch to exam ready in two weeks.</p>
+                <p>two marathon classes and five mocks for BUP FBS and BBA General. 2 to 15 January.</p>
+              </div>
               <a className="btn big" href={enrol("all")}>enrol now <Arrow /></a>
               <button type="button" className="hint" onClick={scrollOn}>scroll <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg></button>
             </div>
@@ -269,8 +273,8 @@ export function Stage() {
           </nav>
 
           <div className="finale" ref={finale} inert>
-            <h2>the whole program, <span>{taka(BUNDLE_PRICE)}.</span></h2>
-            <p className="sum">bought one by one it comes to <s>{taka(FULL_PRICE)}</s>. take all three and save {taka(SAVING)}.</p>
+            <h2><span>two marathons, </span><span>five mocks, </span><span>one plan.</span></h2>
+            <p className="sum">english on {PROGRAMS[0].when}, math on {PROGRAMS[1].when}, mocks from {PROGRAMS[2].when}, then a plan for each day until the exam.</p>
             <div className="finale-cta"><a className="btn big" href={enrol("all")}>enrol in everything <Arrow /></a><a className="plain-link" href={`${BASE}/enrol/`}>or choose what you need</a></div>
             <div className="crowd" aria-hidden="true">{STATIONS.map((x, i) => <div key={x.key} style={{ "--i": i } as React.CSSProperties}><Mascot color={x.mascot} hat={x.hat} face={i} /></div>)}</div>
           </div>
