@@ -1,0 +1,64 @@
+// Every fact about the program lives here. Change it once and the whole site follows.
+
+export type Pick = "maths" | "english" | "mocks";
+
+export const PROGRAMS: { id: Pick; letter: string; name: string; short: string; when: string; about: string; price: number }[] = [
+  { id: "english", letter: "A", name: "english marathon", short: "english", when: "Saturday 2 January", about: "about 6 hours", price: 1000 },
+  { id: "maths", letter: "B", name: "maths marathon", short: "maths", when: "Sunday 3 January", about: "about 6 hours", price: 1000 },
+  { id: "mocks", letter: "C", name: "five mock tests", short: "the mocks", when: "4 to 15 January", about: "FBS and BBA General", price: 3000 },
+];
+
+export const BUNDLE_PRICE = 4500;
+export const FULL_PRICE = PROGRAMS.reduce((sum, p) => sum + p.price, 0);
+export const SAVING = FULL_PRICE - BUNDLE_PRICE;
+export const taka = (n: number) => `${n.toLocaleString("en-US")} taka`;
+
+export function priceOf(picks: Pick[]) {
+  const chosen = PROGRAMS.filter((p) => picks.includes(p.id));
+  return chosen.length === PROGRAMS.length ? BUNDLE_PRICE : chosen.reduce((sum, p) => sum + p.price, 0);
+}
+
+// DEMO COUPON. Add your real codes here. Use "taka" for a fixed amount or "percent" for a share.
+export type Coupon = { code: string; taka?: number; percent?: number };
+export const COUPONS: Coupon[] = [{ code: "DEMO100", taka: 100 }];
+export const findCoupon = (raw: string) => COUPONS.find((c) => c.code.toUpperCase() === raw.replace(/\s/g, "").toUpperCase());
+export const discountOf = (price: number, c?: Coupon) => (c ? Math.min(price, Math.round(c.taka ?? (price * (c.percent ?? 0)) / 100)) : 0);
+
+/** What the enrol page hands to the payment page. It stays in this browser tab. */
+export type Order = { picks: Pick[]; coupon: string; name: string; phone: string; group: string };
+export const ORDER_KEY = "super-shiny-order";
+export function readOrder(): Order | null {
+  try { const o = JSON.parse(sessionStorage.getItem(ORDER_KEY) ?? "null"); return o && Array.isArray(o.picks) && o.picks.length ? o : null; } catch { return null; }
+}
+export const namesOf = (picks: Pick[]) => (picks.length === PROGRAMS.length ? "all three programs" : PROGRAMS.filter((p) => picks.includes(p.id)).map((p) => p.name).join(" and "));
+
+/** 01712345678, +880 1712-345678 and Bangla digits all become 01712345678. */
+export function readPhone(raw: string) {
+  const digits = raw.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x9e6)).replace(/[\s()-]/g, "").replace(/^(\+?88)(?=01)/, "").replace(/^\+?880(?=1)/, "0");
+  return /^01[3-9]\d{8}$/.test(digits) ? digits : null;
+}
+
+// photo: put the file in public/team/ and write its name here, for example "rajin.jpg".
+export const TEAM = [
+  { name: "J.I. Rajin", photo: "", mascot: "#6FB1FF", hat: "#D9082C" },
+  { name: "Shafayet Hossain", photo: "", mascot: "#FFB84D", hat: "#5E2590" },
+  { name: "Hasnain Wasif Samin", photo: "", mascot: "#4CC26E", hat: "#FFF6DE" },
+];
+
+// DEMO DETAILS. Replace them, then set live to true. That turns the contacts into
+// real links. Payment numbers have their own switch in PAYMENT below.
+export const CONTACT = {
+  live: false,
+  phone: "01XXX-XXXXXX",
+  facebook: { label: "Super Shiny BUP Mocks", url: "" },
+  instagram: { label: "@supershinybupmocks", url: "" },
+};
+
+// DEMO NUMBERS. Replace both, then set live to true.
+export const PAYMENT = {
+  live: false,
+  methods: [
+    { id: "bkash", name: "bKash", number: "01XXX-XXXXXX" },
+    { id: "nagad", name: "Nagad", number: "01XXX-XXXXXX" },
+  ],
+};
