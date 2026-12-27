@@ -102,7 +102,7 @@ mark { color: inherit; font-weight: 800; background: linear-gradient(transparent
 .who h2, .asked h2 { font-size: clamp(46px, 8vw, 116px); line-height: 1; color: var(--red); max-width: 11em; }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; margin: clamp(34px, 5vw, 64px) 0 0; border-bottom: 4px solid var(--ink); }
 .trio li { display: flex; flex-direction: column; text-align: center; } .trio strong { order: -1; font-size: clamp(21px, 3.3vw, 46px); line-height: 1.05; margin-bottom: clamp(12px, 2vw, 26px); padding-inline: 5px; }
-.stand-in { overflow: hidden; height: clamp(112px, 24vw, 300px); } .stand-in .mascot { width: min(88%, 290px); margin-inline: auto; } .trio img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.stand-in { overflow: hidden; height: min(26vw, clamp(112px, 24vw, 300px)); } .stand-in .mascot { width: min(88%, 290px); margin-inline: auto; } .trio img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
 .asked { background: var(--gold); padding: clamp(64px, 10vh, 120px) 0; } .asked .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(28px, 5vw, 80px); align-items: start; } .asked h2 { color: var(--ink); font-size: clamp(46px, 6vw, 88px); }
 .asked details { border-top: 3px solid var(--ink); } .asked details:last-child { border-bottom: 3px solid var(--ink); }
 .asked summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 72px; padding: 16px 0; list-style: none; cursor: pointer; font-size: clamp(18px, 1.7vw, 23px); font-weight: 900; } .asked summary::-webkit-details-marker { display: none; }

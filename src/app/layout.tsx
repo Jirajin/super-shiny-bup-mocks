@@ -10,7 +10,7 @@ const title = "Super Shiny BUP Mocks · two marathon sessions and five mocks";
 const description = "A two week program for BUP FBS and BBA General by three IBAites: Super Shiny BUP English Session, Super Shiny BUP Math Session and five mock tests, 2 to 15 January.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jirajin.github.io"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL!),
   title, description,
   alternates: { canonical: `${base}/` },
   icons: { icon: `${base}/icon.svg` },

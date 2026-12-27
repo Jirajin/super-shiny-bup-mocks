@@ -61,7 +61,7 @@ export function readPhone(raw: string) {
 export const TEAM = [
   { name: "J.I. Rajin", photo: "", mascot: "#6FB1FF", hat: "#D9082C" },
   { name: "Shafayet Hossain", photo: "", mascot: "#FFB84D", hat: "#5E2590" },
-  { name: "Hasnain Wasif Samin", photo: "", mascot: "#4CC26E", hat: "#FFF6DE" },
+  { name: "Hasnain Wasif", photo: "", mascot: "#4CC26E", hat: "#FFF6DE" },
 ];
 
 // DEMO DETAILS. Replace them, then set live to true. That turns the contacts into
