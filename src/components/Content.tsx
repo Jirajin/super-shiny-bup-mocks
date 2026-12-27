@@ -1,5 +1,6 @@
 import { BUNDLE_PRICE, CONTACT, PROGRAMS, taka, TEAM } from "@/lib/program";
 import { Mascot } from "./bits";
+import { Perks } from "./Perks";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const [marathon, , mocks] = PROGRAMS;
@@ -14,6 +15,7 @@ const ASKED: [string, string][] = [
 export function Content() {
   return (
     <>
+      <Perks />
       <section className="who" id="who">
         <div className="wrap">
           <h2>brought to you by</h2>

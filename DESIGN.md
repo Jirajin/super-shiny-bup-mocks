@@ -4,11 +4,12 @@ Goal: a BUP candidate on a phone understands the program and enrols. Built on th
 
 ## Story
 From scratch on 2 January to five mocks done by 15 January.
-Opening, analysis (free), english, maths, mocks, exam day, whole program price, the team, questions, enrol, pay.
+Opening, analysis (free), english, maths, mocks, exam day, whole program price, what the mocks give you (four perks), the team, questions, enrol, pay.
 Prices are painted on the road one by one (1,000, 1,000, 3,000), so the 4,500 bundle lands as the payoff.
 
 ## Colour
 red #D9082C (brand, opening is plain red), gold #FFCF33 (wordmark, enrol page), cream #FFF6DE, picked green #117A3D (chosen programs only), ink #1D0F0A, void #0B0706.
+Perks section: flat purple with drawn objects and no boxes. The report drawing carries no numbers.
 Stops: red, purple #5E2590, blue #1B5FC9, orange #F39200, cream. Orange and gold always carry ink text.
 
 ## Type

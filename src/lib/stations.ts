@@ -49,15 +49,15 @@ export const STATIONS: Station[] = [
   {
     key: "mocks", word: "mocks", color: "#F39200", on: INK, face: "#8A1C00", side: "#4A0F00", tint: "#FFE3B8", mascot: "#FFB84D", hat: RED,
     headline: "sit it five times before it counts",
-    note: "five mocks, with questions made to match the BUP standard.",
+    note: "made to match the BUP standard. after each one, a report shows where your marks went.",
     chips: ["FBS + BBA General", of("mocks").when],
     cta: "enrol in the mocks", pick: "mocks", paint: taka(of("mocks").price),
   },
   {
     key: "exam", word: "exam day", color: CREAM, on: INK, face: RED, side: "#6E0216", tint: "#FFFFFF", mascot: "#4CC26E", hat: INK,
     headline: "you know this paper by now",
-    note: "two marathons and five mocks later, the real one is your sixth.",
-    chips: ["2 marathons", "5 mocks"],
+    note: "after the last mock, you get a plan for each of the 8 days left.",
+    chips: ["2 marathons + 5 mocks", "8 day plan"],
     cta: "get the whole program", pick: "all", paint: "",
   },
 ];

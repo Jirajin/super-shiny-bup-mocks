@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BUNDLE_PRICE, discountOf, findCoupon, FULL_PRICE, namesOf, ORDER_KEY, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Order, type Pick } from "@/lib/program";
+import { BUNDLE_PRICE, discountOf, findCoupon, FULL_PRICE, namesOf, ORDER_KEY, PERKS, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Order, type Pick } from "@/lib/program";
 import { keepPaid, readPaid } from "@/lib/enrolments";
 import { Arrow } from "./bits";
 
@@ -82,7 +82,18 @@ export function Enrol() {
         <legend><h1>what do you need for BUP?</h1></legend>
         {PROGRAMS.map((p) => <Bubble key={p.id} letter={p.letter} name={p.name} detail={p.about} when={p.when} price={p.price} on={picks.includes(p.id)} onChange={() => flip(p.id)} />)}
         <Bubble big letter="D" name="all of the above" detail={`you save ${taka(SAVING)}`} price={BUNDLE_PRICE} was={FULL_PRICE} on={everything} onChange={() => choose(everything ? [] : ALL)} />
-        <p id="picks-note" className="gift">whatever you choose, our BUP question analysis comes with it, free.</p>
+        <div id="picks-note" className="gift">
+          <h2>free with your choice</h2>
+          {[false, true].map((mocksOnly) => {
+            const on = mocksOnly ? picks.includes("mocks") : picks.length > 0;
+            return (
+              <div key={`${mocksOnly}`} className={on ? "on" : ""}>
+                {mocksOnly && <h3>{on ? "and with the mocks" : "add the mocks and you also get"}</h3>}
+                <ul>{PERKS.filter((p) => p.mocksOnly === mocksOnly).map((p) => <li key={p.id}><i aria-hidden="true" /><span>{p.name}{p.soon && <small>coming soon</small>}<span className="sr">{on ? ", included" : ", not included yet"}</span></span></li>)}</ul>
+              </div>
+            );
+          })}
+        </div>
         {errors.picks && <p className="wrong" role="alert">{errors.picks}</p>}
       </fieldset>
 

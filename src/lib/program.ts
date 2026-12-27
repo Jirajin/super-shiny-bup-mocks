@@ -18,6 +18,16 @@ export function priceOf(picks: Pick[]) {
   return chosen.length === PROGRAMS.length ? BUNDLE_PRICE : chosen.reduce((sum, p) => sum + p.price, 0);
 }
 
+// What comes with a program. mocksOnly: only students who take the mocks get it.
+// When the practice website is ready, set soon to false and every "coming soon" goes.
+export const PERKS = [
+  { id: "analysis", name: "BUP question analysis", mocksOnly: false, soon: false },
+  { id: "practice", name: "practice website", mocksOnly: false, soon: true },
+  { id: "report", name: "performance report after every mock", mocksOnly: true, soon: false },
+  { id: "fixit", name: "practice set on your weakest topics", mocksOnly: true, soon: false },
+  { id: "plan", name: "plan for the last 8 days", mocksOnly: true, soon: false },
+];
+
 // DEMO COUPON. Add your real codes here. Use "taka" for a fixed amount or "percent" for a share.
 export type Coupon = { code: string; taka?: number; percent?: number };
 export const COUPONS: Coupon[] = [{ code: "DEMO100", taka: 100 }];
