@@ -19,8 +19,8 @@ export function priceOf(picks: Pick[]) {
 }
 
 // What comes with a program. mocksOnly: only students who take the mocks get it.
-// When the practice website is ready, set SITE_SOON to false and every "coming soon" goes.
-export const SITE_SOON = true;
+// The practice website is promised as live. If it is ever not ready, set SITE_SOON to true and "coming soon" shows beside it.
+export const SITE_SOON = false;
 export const PERKS = [
   { id: "analysis", name: "BUP question analysis", mocksOnly: false, soon: false },
   { id: "practice", name: "practice website", mocksOnly: false, soon: SITE_SOON },

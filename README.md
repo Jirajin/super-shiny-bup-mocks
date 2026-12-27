@@ -15,7 +15,7 @@ npm run build    # writes the finished site to out/
 | Words on the road | `src/lib/stations.ts` |
 | Team, questions, footer | `src/components/Content.tsx` |
 | Enrol page | `src/components/Enrol.tsx` |
-| What comes with each program | `PERKS` in `src/lib/program.ts`, their road stops in `PERK_STOPS` in `src/lib/stations.ts`, drawings in `src/components/Art.tsx`. When the practice website is ready, set `SITE_SOON` to `false` |
+| What comes with each program | `PERKS` in `src/lib/program.ts`, their road stops in `PERK_STOPS` in `src/lib/stations.ts`, drawings in `src/components/Art.tsx`. The practice website is shown as included. To mark it "coming soon" again, set `SITE_SOON` to `true` |
 | How fast things rise | `src/components/Stage.tsx`, the `rise` line: lower first number is slower |
 
 Photos go in `public/team/`. Before launch, fill in `CONTACT` and `PAYMENT` in `program.ts` and set `live: true` on both. The demo warnings then go.

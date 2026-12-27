@@ -71,8 +71,8 @@ const PROGRAM_STOPS: Station[] = [
 
 type PerkStop = { of: Motif; key: Motif; headline: string; note: string; chips: string[] };
 const PERK_STOPS: PerkStop[] = [
-  { of: "english", key: "english-perks", headline: freeWith("english"), note: "our analysis of every past English question, and the English section of our practice website.", chips: [site("free with the session")] },
-  { of: "maths", key: "maths-perks", headline: freeWith("maths"), note: "our analysis of every past Math question, and the Math section of our practice website.", chips: [site("free with the session")] },
+  { of: "english", key: "english-perks", headline: freeWith("english"), note: "our analysis of every past English question, and the English section of our practice website.", chips: [site("practice website included")] },
+  { of: "maths", key: "maths-perks", headline: freeWith("maths"), note: "our analysis of every past Math question, and the Math section of our practice website.", chips: [site("practice website included")] },
   { of: "mocks", key: "report", headline: "a report after every mock", note: "your score in each section, what wrong answers cost you, and if you clear BUP\u2019s 40% in English.", chips: ["free with the mocks"] },
   { of: "mocks", key: "fixit", headline: "then a set to fix it", note: "practice questions on the topics you lost the most marks in.", chips: ["free with the mocks"] },
   { of: "mocks", key: "sections", headline: "practice English and Math free", note: "mock students get both sections of our practice website, English and Math.", chips: [site("free with the mocks")] },
