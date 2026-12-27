@@ -23,7 +23,7 @@ Anton for the wordmark, headlines and prices. Nunito Variable 600 to 900 for eve
 - Long jumps cut through a cream veil. Reduced motion gets no rises or loops.
 
 ## Signature
-A huge glossy gold BUP MOCKS that turns red where it sinks into the cream hill. "super shiny" is one small line above it; the promise, button and scroll hint sit on the hill. Then and an enrol page that is a BUP answer sheet: A, B, C, or D, all of the above.
+A huge glossy gold BUP MOCKS with the cream hill in front, covering the feet of the letters a little, and a thin shade where they meet. "super shiny" is one small line above it; the promise, button and scroll hint sit on the hill. Then and an enrol page that is a BUP answer sheet: A, B, C, or D, all of the above.
 
 ## Ban list
 Invented results, dates or stats. Shapes behind the opening. The same stop repeated for each mock. Dead buttons, emoji icons, em dashes, instant pop-ups.

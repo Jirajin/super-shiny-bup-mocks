@@ -32,7 +32,7 @@ export function Stage() {
     const cam = new PerspectiveCamera(52, 1, 0.1, 400);
     const $ = <T extends Element>(sel: string) => Array.from(rig.current!.querySelectorAll<T & HTMLElement>(sel));
     const cards = $(".card"), paints = $(".paint"), mascots = Array.from(stage.current!.querySelectorAll<HTMLElement>(".buddy"));
-    const cream = mark.current!.querySelector<SVGGElement>(".mark-cream")!, over = mark.current!.querySelector<SVGGElement>(".mark-red")!;
+    const cream = mark.current!.querySelector<SVGGElement>(".mark-cream")!, over = mark.current!.querySelector<SVGGElement>(".mark-shade")!;
     const hills = mark.current!.querySelectorAll<SVGEllipseElement>("ellipse");
 
     let world: World | null = null, raf = 0, w = 0, h = 0, vis = 1, cur = 0, last = performance.now(), force = 40, heroTopEnd = 0, ctaTop = 1e4;
@@ -126,14 +126,14 @@ export function Stage() {
       mark.current!.style.visibility = showMark ? "visible" : "hidden";
       if (showMark) {
         const shape = f.narrow ? MARKS.tall : MARKS.wide, ratio = shape.h / 1000;
-        const crest = Math.min(vis * (f.narrow ? 0.8 : 0.84), ctaTop - vis * 0.035 - 16), room = crest - heroTopEnd - vis * (f.narrow ? 0 : 0.005);
+        const crest = Math.min(vis * (f.narrow ? 0.8 : 0.84), ctaTop - 16), room = crest - heroTopEnd - vis * (f.narrow ? 0 : 0.005);
         const wide = f.narrow ? w * 0.9 : w * 0.88, hh = Math.min(room, wide * ratio * (f.narrow ? 1.3 : 1.95)), hw = Math.min(wide, (hh / ratio) * 1.25);
-        const e = ease(f.pull, 0, 0.75), W = mix(hw, 8 * base.unit, e), H = mix(hh, 8 * base.unit * ratio, e), y = mix(crest + vis * 0.035, base.y, e);
+        const e = ease(f.pull, 0, 0.75), W = mix(hw, 8 * base.unit, e), H = mix(hh, 8 * base.unit * ratio, e), y = mix(crest + vis * 0.028, base.y, e); // the hill covers this much of the letters
         const at = `translate(${w / 2 - W / 2} ${y - H}) scale(${W / 1000} ${H / shape.h})`;
         cream.setAttribute("transform", at); over.setAttribute("transform", at);
         mark.current!.classList.toggle("tall", f.narrow);
         const ry = vis * 0.42, cy = crest + ry + ease(f.pull, 0, 0.42) * vis * 0.5;
-        hills.forEach((el) => { el.setAttribute("cx", `${w / 2}`); el.setAttribute("cy", `${cy}`); el.setAttribute("rx", `${w * (f.narrow ? 1.5 : 1.05)}`); el.setAttribute("ry", `${ry}`); });
+        hills.forEach((el, i) => { el.setAttribute("cx", `${w / 2}`); el.setAttribute("cy", `${i ? cy : cy - Math.max(6, vis * 0.009)}`); el.setAttribute("rx", `${Math.max(w * 0.8, hw * 1.9)}`); el.setAttribute("ry", `${ry}`); });
         mark.current!.style.opacity = `${1 - ease(base.depth, 36, 46)}`;
       }
 
@@ -227,8 +227,9 @@ export function Stage() {
               <path className="m-wide" d={MARKS.wide.d} fill={GOLD} /><path className="m-tall" d={MARKS.tall.d} fill={GOLD} />
               <g clipPath="url(#letters)"><g className="gloss" fill="#fff"><path d="M196-40h38L74 1140H36Z" /><path d="M252-40h13L105 1140H92Z" /><path d="M772-40h46L658 1140h-46Z" /><path d="M838-40h14L692 1140h-14Z" /></g></g>
             </g>
+            {/* a thin shade on the letters only, then the hill in front of them */}
+            <g clipPath="url(#hill)"><g className="mark-shade" fill="#1D0F0A" fillOpacity=".3"><path className="m-wide" d={MARKS.wide.d} /><path className="m-tall" d={MARKS.tall.d} /></g></g>
             <ellipse fill={CREAM} />
-            <g clipPath="url(#hill)"><g className="mark-red"><path className="m-wide" d={MARKS.wide.d} fill={RED} /><path className="m-tall" d={MARKS.tall.d} fill={RED} /></g></g>
           </svg>
 
           <div className="space" ref={space}>
