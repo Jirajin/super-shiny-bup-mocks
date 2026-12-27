@@ -2,7 +2,7 @@
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000/super-shiny-bup-mocks/
+npm run dev      # http://localhost:3000/
 npm run build    # writes the finished site to out/
 ```
 

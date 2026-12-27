@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
-// SITE_DOMAIN=example.com npm run build makes the version for your own domain, served from its root.
-// Without it, the build is for the GitHub Pages link.
-const domain = process.env.SITE_DOMAIN ?? "";
+// The site is served from the root of this domain. public/CNAME tells GitHub Pages the same name.
+// An empty SITE_DOMAIN builds for the plain GitHub Pages link instead.
+const domain = process.env.SITE_DOMAIN ?? "supershinymocks.com";
 export const basePath = domain ? "" : "/super-shiny-bup-mocks";
 const siteUrl = domain ? `https://${domain}` : "https://jirajin.github.io";
 
