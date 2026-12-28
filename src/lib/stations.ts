@@ -1,5 +1,5 @@
 // The stops on the road: the programs, each followed by its perks. Dates come from program.ts. No prices here: they start on the enrol page.
-import { PROGRAMS, SITE_SOON, type Pick } from "./program";
+import { PROGRAMS, SITE_SOON, VENUE, type Pick } from "./program";
 
 export const CREAM = "#FFF6DE";
 export const INK = "#1D0F0A";
@@ -56,7 +56,7 @@ const PROGRAM_STOPS: Station[] = [
   {
     key: "mocks", label: "mocks", word: "mocks", color: "#F39200", on: INK, face: "#8A1C00", side: "#4A0F00", tint: "#FFE3B8", mascot: "#FFB84D", hat: RED,
     headline: "sit it six times before it counts",
-    note: "you get all six, 3 for FBS and 3 for BBA General, offline or online, with questions made to match the BUP standard.",
+    note: `3 for FBS and 3 for BBA General, made to match the BUP standard. sit them online, or offline at ${VENUE.place}.`,
     chips: ["FBS + BBA General", of("mocks").when],
     cta: "enrol in the mocks", pick: "mocks", paint: "4 to 15 jan",
   },

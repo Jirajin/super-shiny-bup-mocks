@@ -10,6 +10,8 @@ export const PROGRAMS: { id: Pick; letter: string; name: string; short: string; 
 
 // The mocks are sold offline (the price above) or online, never both. "online" below is always that choice.
 export const ONLINE_MOCKS = 2000;
+// Where the offline mocks are. The road, the questions, the enrol page and the payment page all show it.
+export const VENUE = { place: "RH\u00a0Home\u00a0Centre, Farmgate", street: "74/B/1 Green Road", map: "https://www.google.com/maps/search/?api=1&query=RH+Home+Center+Green+Road+Dhaka&query_place_id=ChIJh_l6Tjm5VTcRRhFlZJaqq1c" };
 // What all three together save: 4,500 with offline mocks, 3,500 with online ones.
 export const SAVING = { offline: 500, online: 500 };
 const one = (p: (typeof PROGRAMS)[number], online: boolean) => (p.id === "mocks" && online ? ONLINE_MOCKS : p.price);

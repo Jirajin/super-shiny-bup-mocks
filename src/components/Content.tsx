@@ -1,15 +1,16 @@
-import { PHONE, PROGRAMS, TEAM } from "@/lib/program";
+import { PHONE, PROGRAMS, TEAM, VENUE } from "@/lib/program";
 import { Mascot } from "./bits";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const [ENGLISH, MATH] = PROGRAMS;
-const ASKED: [string, string][] = [
+const ASKED: [string, React.ReactNode][] = [
   ["i haven't started yet. is this for me?", "yes. both sessions begin from the basics, so you can come in from scratch."],
   ["is it for FBS or for BBA General?", "both. the sessions and the mocks are made for BUP FBS and BUP BBA General."],
   ["when are the two sessions?", `${ENGLISH.name} is on ${ENGLISH.when}. ${MATH.name} is on ${MATH.when}. each one runs from ${ENGLISH.time}, ${ENGLISH.about}.`],
   ["can i take just one part?", `yes. take ${ENGLISH.name}, ${MATH.name} or the mocks alone, or put them together. the enrol page shows the price as you choose.`],
   ["do i get all six mocks?", "yes. everyone who takes the mocks gets all six, 3 for FBS and 3 for BBA General, whichever one you are applying to."],
   ["are the mocks offline or online?", "both. choose one on the enrol page, and the price changes with it. the online mocks are on our practice website."],
+  ["where are the offline mocks?", <>at {VENUE.place}. the address is {VENUE.street}, Dhaka. <a href={VENUE.map} target="_blank" rel="noopener">open the map</a></>],
   ["how do i pay?", "by bKash or Nagad. choose your program first, then we show you the number and exactly how much to send."],
   ["what is the question analysis?", "our breakdown of BUP's past questions: the patterns and the statistics behind them. it is free, and only our students get it."],
 ];

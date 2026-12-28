@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { checkCoupon } from "@/lib/coupons";
 import { keepPaid, newId, readPaid, save, type Paid } from "@/lib/enrolments";
-import { couponNeeds, discountOf, isKnown, keepOrder, namesOf, PAYMENT, priceOf, readOrder, readPhone, taka, type Order } from "@/lib/program";
+import { couponNeeds, discountOf, isKnown, keepOrder, namesOf, PAYMENT, priceOf, readOrder, readPhone, taka, VENUE, type Order } from "@/lib/program";
 import { coin, oops, win } from "@/lib/sound";
 import { Arrow, Mascot } from "./bits";
 
@@ -63,7 +63,7 @@ export function Pay() {
   );
 
   // A price they already paid stands. The enrol page drops it when the order changes.
-  const coupon = order.coupon, needs = couponNeeds(order.picks, coupon), total = paid?.amount ?? priceFor(order), program = namesOf(order.picks, order.online);
+  const coupon = order.coupon, needs = couponNeeds(order.picks, coupon), total = paid?.amount ?? priceFor(order), program = namesOf(order.picks, order.online), offline = order.picks.includes("mocks") && !order.online;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,6 +98,7 @@ export function Pay() {
       <p className="wait-main">once it is verified, we will message you on WhatsApp at</p>
       <p className="wait-number">{order.phone}</p>
       <p>that message confirms you are registered, and it has all the information you need.</p>
+      {offline && <p className="where">your offline mocks are at {VENUE.place}. <a href={VENUE.map} target="_blank" rel="noopener">open the map</a></p>}
       <p className="wait-fix">wrong number? <a href={`${base}/enrol/?edit=1`}>change it</a></p>
       <h2>what you told us</h2>
       <dl>
@@ -116,7 +117,7 @@ export function Pay() {
       <section>
         {notice && <p className="notice" role="alert">{notice}</p>}
         <h1>send {taka(total)}.</h1>
-        <p className="pay-for">{program}{coupon && !needs && <>, with {coupon.code}</>}.{!notice && needs && <> {coupon!.code} works when you choose {needs}.</>}<br /><a href={`${base}/enrol/?edit=1`}>change</a></p>
+        <p className="pay-for">{program}{coupon && !needs && <>, with {coupon.code}</>}.{!notice && needs && <> {coupon!.code} works when you choose {needs}.</>}{offline && <> offline mocks are at {VENUE.place}.</>}<br /><a href={`${base}/enrol/?edit=1`}>change</a></p>
         <fieldset><legend className="sr">pay with</legend><div className="groups">{PAYMENT.methods.map((x) => <label key={x.id} className={way.id === x.id ? "on" : ""}><input className="sr" type="radio" name="way" checked={way.id === x.id} onChange={() => setWay(x)} />{x.name}</label>)}</div></fieldset>
         <dl className="send">
           <div><dt>use Send Money in {way.name} to</dt><dd>{way.number}</dd><Copy text={way.number} what={`${way.name} number`} /></div>

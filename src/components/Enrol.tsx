@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { bundlePrice, couponNeeds, discountOf, fullPrice, isKnown, keepOrder, namesOf, ONLINE_MOCKS, perksFor, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Pick } from "@/lib/program";
+import { bundlePrice, couponNeeds, discountOf, fullPrice, isKnown, keepOrder, namesOf, ONLINE_MOCKS, perksFor, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, VENUE, type Coupon, type Pick } from "@/lib/program";
 import { checkCoupon } from "@/lib/coupons";
 import { keepPaid, readPaid } from "@/lib/enrolments";
 import { all, clear, coin, fill, oops } from "@/lib/sound";
@@ -120,6 +120,7 @@ export function Enrol() {
         <div className="kinds" role="radiogroup" aria-label="offline or online mocks">
           {[false, true].map((o) => { const on = o === online && picks.includes("mocks"); return <label key={`${o}`} className={on ? "on" : ""}><input className="sr" type="radio" name="kind" checked={on} onChange={() => pickKind(o)} /><b>{o ? "online" : "offline"}</b> {taka(o ? ONLINE_MOCKS : PROGRAMS[2].price)}</label>; })}
         </div>
+        <p className="venue">{online ? "online mocks are on our practice website." : <>offline mocks are at {VENUE.place}. <a href={VENUE.map} target="_blank" rel="noopener">open the map</a></>}</p>
         <Bubble big letter="D" name="all of the above" detail={`with ${online ? "online" : "offline"} mocks. you save ${taka(SAVING[online ? "online" : "offline"])}`} price={bundlePrice(online)} was={fullPrice(online)} on={everything} onChange={() => choose(everything ? [] : ALL)} />
         <div id="picks-note" className="gift">
           <h2>free with your choice</h2>
