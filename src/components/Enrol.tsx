@@ -128,7 +128,7 @@ export function Enrol() {
             return (
               <div key={`${mocksOnly}`} className={on ? "on" : ""}>
                 {mocksOnly && <h3>{on ? "and with the mocks" : "add the mocks and you also get"}</h3>}
-                <ul>{perksFor(picks, mocksOnly).map((p) => <li key={p.id}><i aria-hidden="true" /><span>{p.name}{p.soon && <small>coming soon</small>}<span className="sr">{on ? ", included" : ", not included yet"}</span></span></li>)}</ul>
+                <ul>{perksFor(picks, online, mocksOnly).map((p) => <li key={p.id}><i aria-hidden="true" /><span>{p.name}{p.soon && <small>coming soon</small>}<span className="sr">{on ? ", included" : ", not included yet"}</span></span></li>)}</ul>
               </div>
             );
           })}

@@ -26,6 +26,8 @@ export function priceOf(picks: Pick[], online: boolean) {
 // What comes with a program. mocksOnly: only students who take the mocks get it.
 // The practice website is promised as live. If it is ever not ready, set SITE_SOON to true and "coming soon" shows beside it.
 export const SITE_SOON = false;
+// Only online mocks record topics, answers and time, so only their report can promise them.
+const ONLINE_REPORT = "detailed report after every mock: your topics, every answer, and the time you took on each question";
 export const PERKS = [
   { id: "analysis", name: "BUP question analysis", mocksOnly: false, soon: false },
   { id: "practice", name: "practice website", mocksOnly: false, soon: SITE_SOON },
@@ -35,11 +37,11 @@ export const PERKS = [
   { id: "plan", name: "plan for the last 8 days", mocksOnly: true, soon: false },
 ];
 /** The perks to list for a choice. A session opens its own section of the practice website, the mocks open both. */
-export function perksFor(picks: Pick[], mocksOnly: boolean) {
+export function perksFor(picks: Pick[], online: boolean, mocksOnly: boolean) {
   const english = picks.includes("english"), math = picks.includes("maths"), mocks = picks.includes("mocks");
   const part = english && math ? ", English and Math sections" : english ? ", English section" : math ? ", Math section" : "";
   return PERKS.filter((p) => p.mocksOnly === mocksOnly && !(p.id === "practice" && mocks) && !(p.id === "sections" && !mocks && english && math))
-    .map((p) => (p.id === "practice" ? { ...p, name: p.name + part } : p));
+    .map((p) => (p.id === "practice" ? { ...p, name: p.name + part } : p.id === "report" && mocks && online ? { ...p, name: ONLINE_REPORT } : p));
 }
 
 // Coupons are made on the team page of the practice website. src/lib/coupons.ts asks for them.
