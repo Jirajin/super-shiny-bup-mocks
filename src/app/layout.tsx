@@ -5,6 +5,11 @@ import "@fontsource/space-mono/latin-400.css";
 import "./globals.css";
 import { Sounds } from "@/components/Sounds";
 
+// The two fonts of the opening, fetched with the page so the words do not change shape.
+const fonts = [
+  new URL("../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2", import.meta.url),
+  new URL("../../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2", import.meta.url),
+].map(String);
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const title = "Super Shiny BUP Mocks · two marathon sessions and five mocks";
 const description = "A two week program for BUP FBS and BBA General by three IBAites: Super Shiny BUP English Session, Super Shiny BUP Math Session and five mock tests, 2 to 15 January.";
@@ -20,5 +25,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#D9082C", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function Root({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}<Sounds /></body></html>;
+  return <html lang="en"><head>{fonts.map((f) => <link key={f} rel="preload" as="font" type="font/woff2" href={f} crossOrigin="anonymous" />)}</head><body>{children}<Sounds /></body></html>;
 }

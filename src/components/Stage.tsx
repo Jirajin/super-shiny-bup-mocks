@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Matrix4, PerspectiveCamera, Vector3 } from "three";
 import glyphs from "@/lib/glyphs.json";
+import { heroShape } from "@/lib/hero";
 import { cardStop, cardTilt, cardUp, Rise, wordUp, clamp, ease, FINALE_FROM, FINALE_TO, HERO_WORD_Z, LEAN, LENGTH, mix, placeCamera, project, SPOTS, stationAt } from "@/lib/path";
 import { card as cardSound, ride, setSound, soundOn, stop as stopSound, win } from "@/lib/sound";
 import { PROGRAMS } from "@/lib/program";
@@ -19,7 +20,7 @@ export const enrol = (pick: string) => `${BASE}/enrol/?pick=${pick}`;
 /** Jump to a stop on the road. -1 is the top. */
 export const jump = (to: number) => window.dispatchEvent(new CustomEvent(JUMP, { detail: to }));
 
-export function Stage() {
+export function Stage({ children }: { children?: React.ReactNode }) {
   const track = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), safe = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null), space = useRef<HTMLDivElement>(null), rig = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null), hero = useRef<HTMLDivElement>(null), heroTop = useRef<HTMLDivElement>(null), cta = useRef<HTMLDivElement>(null), mark = useRef<SVGSVGElement>(null);
@@ -125,21 +126,16 @@ export function Stage() {
       const showMark = base.depth < 46;
       mark.current!.style.visibility = showMark ? "visible" : "hidden";
       if (showMark) {
-        const shape = f.narrow ? MARKS.tall : MARKS.wide, ratio = shape.h / 1000;
-        const low = Math.min(vis * (f.narrow ? 0.8 : 0.84), ctaTop - (f.narrow ? 16 : Math.max(18, vis * 0.032))), room = low - heroTopEnd - vis * (f.narrow ? 0 : 0.005);
-        // A phone stacks the letters to fill its height. Wider screens keep one line in one fixed shape, with red left on both sides.
-        const wide = w * (f.narrow ? 0.9 : 0.74), hh = Math.min(room, wide * ratio * 1.3), hw = f.narrow ? Math.min(wide, (hh / ratio) * 1.25) : hh / ratio / 1.3;
-        // On wide screens the title keeps together. Spare height is shared: the hill rises a little, the rest is red above the title.
-        const spare = f.narrow ? 0 : Math.max(0, room - hh - vis * 0.012), lift = Math.min(spare * 0.34, vis * 0.09), crest = low - lift;
-        heroTop.current!.style.transform = f.narrow ? "" : `translateY(${spare - lift}px)`;
-        cta.current!.style.transform = `translateY(${(1 - text) * 50 - lift * 0.55}px)`;
-        // The bar starts close to the title on wide screens, then slides to the top edge as the road begins.
-        nav.current!.style.translate = `0 ${Math.max(0, navGap + spare - lift - vis * 0.065) * (1 - ease(s, 0.02, 0.32))}px`;
-        const e = ease(f.pull, 0, 0.75), far = (f.narrow ? 8 : 13) * base.unit, W = mix(hw, far, e), H = mix(hh, far * ratio, e), y = mix(crest + vis * 0.028, base.y, e); // the hill covers this much of the letters
+        const shape = f.narrow ? MARKS.tall : MARKS.wide, o = heroShape(w, vis, f.narrow, heroTopEnd, ctaTop, navGap, shape.h);
+        heroTop.current!.style.transform = f.narrow ? "" : `translateY(${o.drop}px)`;
+        cta.current!.style.transform = `translateY(${(1 - text) * 50 - o.lift * 0.55}px)`;
+        // The bar slides from the title to the top edge as the road begins.
+        nav.current!.style.translate = `0 ${o.nav * (1 - ease(s, 0.02, 0.32))}px`;
+        const e = ease(f.pull, 0, 0.75), far = (f.narrow ? 8 : 13) * base.unit, W = mix(o.hw, far, e), H = mix(o.hh, far * (shape.h / 1000), e), y = mix(o.foot, base.y, e);
         const at = `translate(${w / 2 - W / 2} ${y - H}) scale(${W / 1000} ${H / shape.h})`;
         cream.setAttribute("transform", at); over.setAttribute("transform", at);
-        const ry = vis * 0.42, cy = crest + ry + ease(f.pull, 0, 0.42) * vis * 0.5;
-        hills.forEach((el, i) => { el.setAttribute("cx", `${w / 2}`); el.setAttribute("cy", `${i ? cy : cy - Math.max(6, vis * 0.009)}`); el.setAttribute("rx", `${Math.max(w, hw * 1.9)}`); el.setAttribute("ry", `${ry}`); });
+        const cy = o.crest + o.ry + ease(f.pull, 0, 0.42) * vis * 0.5;
+        hills.forEach((el, i) => { el.setAttribute("cx", `${w / 2}`); el.setAttribute("cy", `${i ? cy : cy - o.rim}`); el.setAttribute("rx", `${o.rx}`); el.setAttribute("ry", `${o.ry}`); });
         mark.current!.style.opacity = `${1 - ease(base.depth, 36, 46)}`;
       }
 
@@ -194,6 +190,8 @@ export function Stage() {
     window.addEventListener(JUMP, onJump);
     const ro = new ResizeObserver(measure);
     ro.observe(stage.current!); ro.observe(safe.current!); ro.observe(heroTop.current!); ro.observe(cta.current!);
+    (window as { roadReady?: boolean }).roadReady = true; // the opening script stops here
+    nav.current!.style.visibility = "visible";
     start();
     cur = target();
     raf = requestAnimationFrame(tick);
@@ -273,6 +271,8 @@ export function Stage() {
               <button type="button" className="hint" onClick={scrollOn}>scroll <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg></button>
             </div>
           </div>
+
+          {children /* the opening script, right after everything it places */}
 
           <nav className="index" ref={index} aria-label="stops on the road">
             {STATIONS.map((x, i) => !x.perk && <button type="button" key={x.key} aria-current={i === programOf(active) ? "step" : undefined} onClick={() => jump(i)}>{x.label}<i /></button>)}

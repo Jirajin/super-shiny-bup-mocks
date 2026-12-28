@@ -70,6 +70,7 @@ canvas.gone { visibility: hidden; }
 .mascot { display: block; width: 100%; height: auto; overflow: visible; }
 
 /* hero */
+.mark, .hero, .nav { visibility: hidden; } /* until the opening script in lib/hero.ts has placed them */
 .hero { position: absolute; inset: 0 0 auto; height: 100svh; color: var(--cream); }
 .hero-top { position: absolute; top: calc(max(16px, env(safe-area-inset-top)) + 60px + clamp(16px, 3svh, 34px)); inset-inline: var(--pad); text-align: center; }
 .hero h1 { font-size: clamp(24px, min(2.4vw, 4.4svh), 38px); line-height: 1.1; color: var(--gold); }
