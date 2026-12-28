@@ -265,7 +265,7 @@ export function Stage({ children }: { children?: React.ReactNode }) {
             <div className="hero-cta" ref={cta}>
               <div>
                 <p className="promise">from scratch to exam ready in two weeks.</p>
-                <p>two marathon sessions and five mocks for BUP FBS and BBA General. 2 to 15 January.</p>
+                <p>two marathon sessions and six mocks for BUP FBS and BBA General. 2 to 15 January.</p>
               </div>
               <a className="btn big" href={enrol("all")}>enrol now <Arrow /></a>
               <button type="button" className="hint" onClick={scrollOn}>scroll <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg></button>
@@ -279,8 +279,8 @@ export function Stage({ children }: { children?: React.ReactNode }) {
           </nav>
 
           <div className="finale" ref={finale} inert>
-            <h2><span>two marathons, </span><span>five mocks, </span><span>one plan.</span></h2>
-            <p className="sum">{PROGRAMS.slice(0, 2).map((p) => <span key={p.id}><b>{p.name}</b> <em>{p.when},</em> <em>{p.time}</em> </span>)}<span>five mocks from {PROGRAMS[2].when}, then a plan for each day until the exam.</span></p>
+            <h2><span>two marathons, </span><span>six mocks, </span><span>one plan.</span></h2>
+            <p className="sum">{PROGRAMS.slice(0, 2).map((p) => <span key={p.id}><b>{p.name}</b> <em>{p.when},</em> <em>{p.time}</em> </span>)}<span>six mocks from {PROGRAMS[2].when}, then a plan for each day until the exam.</span></p>
             <div className="finale-cta"><a className="btn big" href={enrol("all")}>enrol in everything <Arrow /></a><a className="plain-link" href={`${BASE}/enrol/`}>or choose what you need</a></div>
             <div className="crowd" aria-hidden="true">{STATIONS.filter((x) => !x.perk).map((x, i) => <div key={x.key} style={{ "--i": i } as React.CSSProperties}><Mascot color={x.mascot} hat={x.hat} face={i} /></div>)}</div>
           </div>

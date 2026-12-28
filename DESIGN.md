@@ -3,7 +3,7 @@
 Goal: a BUP candidate on a phone understands the program and enrols. Built on the spreadly road.
 
 ## Story
-From scratch on 2 January to five mocks done by 15 January.
+From scratch on 2 January to six mocks done by 15 January.
 Opening, analysis (free), Super Shiny BUP English Session and its perks, Super Shiny BUP Math Session and its perks, mocks and their four perks (report, fix-it set, both practice website sections, last 8 days), exam day, whole program, the team, questions, enrol, pay.
 The road never shows a price. Sessions are painted on it (sat 2 jan, sun 3 jan, 4 to 15 jan). Prices start on the enrol page.
 

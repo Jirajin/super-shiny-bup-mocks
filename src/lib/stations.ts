@@ -55,15 +55,15 @@ const PROGRAM_STOPS: Station[] = [
   },
   {
     key: "mocks", label: "mocks", word: "mocks", color: "#F39200", on: INK, face: "#8A1C00", side: "#4A0F00", tint: "#FFE3B8", mascot: "#FFB84D", hat: RED,
-    headline: "sit it five times before it counts",
-    note: "five mocks, offline or online, with questions made to match the BUP standard.",
+    headline: "sit it before it counts",
+    note: "six mocks, 3 for FBS and 3 for BBA General, offline or online, with questions made to match the BUP standard.",
     chips: ["FBS + BBA General", of("mocks").when],
     cta: "enrol in the mocks", pick: "mocks", paint: "4 to 15 jan",
   },
   {
     key: "exam", label: "exam day", word: "exam day", color: CREAM, on: INK, face: RED, side: "#6E0216", tint: "#FFFFFF", mascot: "#4CC26E", hat: INK,
     headline: "you know this paper by now",
-    note: "two marathons and five mocks later, the real one is your sixth.",
+    note: "after two marathons and the mocks, the real one is not your first.",
     chips: ["FBS + BBA General", "23 January 2027"],
     cta: "get the whole program", pick: "all", paint: "",
   },

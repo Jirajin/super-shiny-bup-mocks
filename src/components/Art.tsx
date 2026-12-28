@@ -96,8 +96,8 @@ export function Art({ s }: { s: Station }) {
       <g transform="translate(536 214) rotate(38)"><path d="M-15-78h30v104L0 58l-15-32Z" fill={RED} {...S} /><path d="M-15 26h30" {...S} /></g>
     </>,
     mocks: <>
-      {[-26, -13, 0, 13, 26].map((r, i) => <g key={r} transform={`translate(${326 + r * 6.6} ${196 + Math.abs(r) * 1.1}) rotate(${r})`}><rect x="-76" y="-150" width="152" height="232" rx="14" fill={i === 2 ? "#FFFFFF" : CREAM} {...S} />
-        <text x="-54" y="-104" className="art-text big">{i + 1}</text><Bar x={0} y={-126} w={54} h={11} /><Question x={-54} y={-74} w={100} fill={[1, 3, 0, 2, 1][i]} /><Question x={-54} y={-12} w={80} fill={[2, 0, 2, 3, 0][i]} /></g>)}
+      {[-28, -17, -6, 6, 17, 28].map((r, i) => <g key={r} transform={`translate(${326 + r * 6.6} ${196 + Math.abs(r) * 1.1}) rotate(${r})`}><rect x="-76" y="-150" width="152" height="232" rx="14" fill={i === 2 ? "#FFFFFF" : CREAM} {...S} />
+        <text x="-54" y="-104" className="art-text big">{i + 1}</text><Bar x={0} y={-126} w={54} h={11} /><Question x={-54} y={-74} w={100} fill={[1, 3, 0, 2, 1, 3][i]} /><Question x={-54} y={-12} w={80} fill={[2, 0, 2, 3, 0, 1][i]} /></g>)}
       <Star x={64} y={64} s={1.7} /><Star x={592} y={70} s={1.4} />
     </>,
     exam: <>
