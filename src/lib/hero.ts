@@ -20,6 +20,7 @@ export function heroShape(w: number, vis: number, narrow: boolean, topEnd: numbe
 
 function openHero(shape: typeof heroShape, wideH: number, tallH: number) {
   const q = (s: string) => document.querySelector(s) as HTMLElement;
+  let shown = false;
   const lay = () => {
     if ((window as { roadReady?: boolean }).roadReady) return; // the road has taken over
     const stage = q(".stage"), nav = q(".nav"), hero = q(".hero"), top = q(".hero-top"), cta = q(".hero-cta"), mark = q(".mark");
@@ -34,11 +35,15 @@ function openHero(shape: typeof heroShape, wideH: number, tallH: number) {
       e.setAttribute("cx", `${w / 2}`); e.setAttribute("cy", `${o.crest + o.ry - (i ? 0 : o.rim)}`);
       e.setAttribute("rx", `${o.rx}`); e.setAttribute("ry", `${o.ry}`);
     });
-    [mark, hero, nav].forEach((el) => { el.style.visibility = "visible"; });
+    if (shown) [mark, hero, nav].forEach((el) => { el.style.visibility = "visible"; });
   };
-  lay();
-  document.fonts?.ready.then(lay);
-  window.addEventListener("resize", lay);
+  // Hold the plain red until the two fonts are in (one second at most), so the words appear once, in their final shape.
+  const show = () => { shown = true; lay(); };
+  setTimeout(show, 1000);
+  Promise.all(['400 20px "Anton"', '700 16px "Nunito Variable"'].map((f) => document.fonts.load(f))).then(show, show);
+  // Runs before the browser paints, so a late font or a turned phone never shows a wrong frame.
+  const watch = new ResizeObserver(lay);
+  [".stage", ".hero-top", ".hero-cta"].forEach((x) => watch.observe(q(x)));
 }
 
 export const opening = (wideH: number, tallH: number) => `(${openHero.toString()})(${heroShape.toString()},${wideH},${tallH})`;
