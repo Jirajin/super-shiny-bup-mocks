@@ -30,7 +30,7 @@ export function Pay() {
   const sent = paid?.done ? paid : null;
   const form = useRef<HTMLFormElement>(null), result = useRef<HTMLHeadingElement>(null);
 
-  const priceFor = (o: Order) => priceOf(o.picks) - discountOf(o.picks, o.coupon);
+  const priceFor = (o: Order) => priceOf(o.picks, o.online) - discountOf(o.picks, o.online, o.coupon);
   /** A coupon can be turned off or changed after the enrol page, so ask again before showing a price. */
   const recheck = async (o: Order) => {
     setLook("checking");
@@ -63,7 +63,7 @@ export function Pay() {
   );
 
   // A price they already paid stands. The enrol page drops it when the order changes.
-  const coupon = order.coupon, needs = couponNeeds(order.picks, coupon), total = paid?.amount ?? priceFor(order), program = namesOf(order.picks);
+  const coupon = order.coupon, needs = couponNeeds(order.picks, coupon), total = paid?.amount ?? priceFor(order), program = namesOf(order.picks, order.online);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,7 +78,7 @@ export function Pay() {
     setErrors(bad);
     const first = FIELDS.find((k) => bad[k]);
     if (first) { oops(); form.current!.querySelector<HTMLElement>(`#${first}`)?.focus(); return; }
-    const row = { name: get("name").slice(0, 120), whatsapp: order.phone, programs: order.picks, amount: total, coupon: coupon?.code ?? null, method: way.id, transaction_id: trx, sent_from: sender!, reference: get("reference").slice(0, 120), applying_to: order.group };
+    const row = { name: get("name").slice(0, 120), whatsapp: order.phone, programs: order.picks, amount: total, coupon: coupon?.code ?? null, method: way.id, transaction_id: trx, sent_from: sender!, reference: get("reference").slice(0, 120), applying_to: order.group, ...(order.online && { online: true as const }) };
     // The same details keep the same id, so trying again can never save them twice.
     const body = JSON.stringify(row);
     if (attempt.current.body !== body) attempt.current = { id: newId(), body };

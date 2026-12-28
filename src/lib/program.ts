@@ -8,14 +8,19 @@ export const PROGRAMS: { id: Pick; letter: string; name: string; short: string; 
   { id: "mocks", letter: "C", name: "five mock tests", short: "the mocks", when: "4 to 15 January", about: "FBS and BBA General", price: 3000 },
 ];
 
-export const BUNDLE_PRICE = 4500;
-export const FULL_PRICE = PROGRAMS.reduce((sum, p) => sum + p.price, 0);
-export const SAVING = FULL_PRICE - BUNDLE_PRICE;
+// The mocks are sold offline (the price above) or online, never both. "online" below is always that choice.
+export const ONLINE_MOCKS = 2000;
+// What all three together save: 4,500 with offline mocks, 3,500 with online ones.
+export const SAVING = { offline: 500, online: 500 };
+const one = (p: (typeof PROGRAMS)[number], online: boolean) => (p.id === "mocks" && online ? ONLINE_MOCKS : p.price);
+/** All three before the saving, and after it. */
+export const fullPrice = (online: boolean) => PROGRAMS.reduce((sum, p) => sum + one(p, online), 0);
+export const bundlePrice = (online: boolean) => fullPrice(online) - SAVING[online ? "online" : "offline"];
 export const taka = (n: number) => `${n.toLocaleString("en-US")} taka`;
 
-export function priceOf(picks: Pick[]) {
+export function priceOf(picks: Pick[], online: boolean) {
   const chosen = PROGRAMS.filter((p) => picks.includes(p.id));
-  return chosen.length === PROGRAMS.length ? BUNDLE_PRICE : chosen.reduce((sum, p) => sum + p.price, 0);
+  return chosen.length === PROGRAMS.length ? bundlePrice(online) : chosen.reduce((sum, p) => sum + one(p, online), 0);
 }
 
 // What comes with a program. mocksOnly: only students who take the mocks get it.
@@ -47,13 +52,13 @@ export function couponNeeds(picks: Pick[], c?: Coupon) {
   if (c?.needs_mocks) return picks.includes("mocks") ? "" : "the mocks";
   return c?.all_three && picks.length < PROGRAMS.length ? "all three programs" : "";
 }
-export function discountOf(picks: Pick[], c?: Coupon) {
-  const price = priceOf(picks);
+export function discountOf(picks: Pick[], online: boolean, c?: Coupon) {
+  const price = priceOf(picks, online);
   return c && !couponNeeds(picks, c) ? Math.min(price, Math.round(c.taka ?? (price * (c.percent ?? 0)) / 100)) : 0;
 }
 
-/** What the enrol page hands to the payment page. It stays in this browser tab. */
-export type Order = { picks: Pick[]; coupon?: Coupon; name: string; phone: string; group: string };
+/** What the enrol page hands to the payment page. It stays in this browser tab. online: the mocks are the online ones. */
+export type Order = { picks: Pick[]; online: boolean; coupon?: Coupon; name: string; phone: string; group: string };
 export const ORDER_KEY = "super-shiny-order";
 export function readOrder(): Order | null {
   try {
@@ -61,12 +66,17 @@ export function readOrder(): Order | null {
     if (!o || !Array.isArray(o.picks) || !o.picks.length) return null;
     // Orders saved before coupons moved to the team page hold only the code, so what it takes off is not known.
     if (typeof o.coupon === "string") o.coupon = o.coupon ? { code: o.coupon, taka: null, percent: null } : undefined;
+    // Orders saved before the mocks were sold online do not say, and those were offline.
+    o.online = o.online === true && o.picks.includes("mocks");
     return o;
   } catch { return null; }
 }
 export const keepOrder = (o: Order) => sessionStorage.setItem(ORDER_KEY, JSON.stringify(o));
 export const isKnown = (c?: Coupon) => !c || c.taka !== null || c.percent !== null;
-export const namesOf = (picks: Pick[]) => (picks.length === PROGRAMS.length ? "all three programs" : PROGRAMS.filter((p) => picks.includes(p.id)).map((p) => p.name).join(" and "));
+export function namesOf(picks: Pick[], online: boolean) {
+  const kind = online ? "online" : "offline";
+  return picks.length === PROGRAMS.length ? `all three programs (${kind} mocks)` : PROGRAMS.filter((p) => picks.includes(p.id)).map((p) => (p.id === "mocks" ? `five ${kind} mock tests` : p.name)).join(" and ");
+}
 
 /** 01712345678, +880 1712-345678 and Bangla digits all become 01712345678. */
 export function readPhone(raw: string) {

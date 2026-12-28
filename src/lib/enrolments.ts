@@ -8,6 +8,8 @@ const KEY = "sb_publishable_GaeQvJ1Dgtyf_LpvG0PLFw_1b2CpYMq";
 export type Enrolment = {
   submission_id: string; name: string; whatsapp: string; programs: Pick[]; amount: number; coupon: string | null;
   method: string; transaction_id: string; sent_from: string; reference: string; applying_to: string;
+  /** Sent only for online mocks. The table counts a form without it as offline. */
+  online?: true;
 };
 
 /** True only when the form is really saved. 409 means an earlier try already saved this same form. */

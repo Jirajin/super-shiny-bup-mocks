@@ -56,7 +56,7 @@ const PROGRAM_STOPS: Station[] = [
   {
     key: "mocks", label: "mocks", word: "mocks", color: "#F39200", on: INK, face: "#8A1C00", side: "#4A0F00", tint: "#FFE3B8", mascot: "#FFB84D", hat: RED,
     headline: "sit it five times before it counts",
-    note: "five mocks, with questions made to match the BUP standard.",
+    note: "five mocks, offline or online, with questions made to match the BUP standard.",
     chips: ["FBS + BBA General", of("mocks").when],
     cta: "enrol in the mocks", pick: "mocks", paint: "4 to 15 jan",
   },
