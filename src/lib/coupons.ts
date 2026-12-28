@@ -11,7 +11,7 @@ export async function checkCoupon(code: string): Promise<Coupon | "wrong" | "uns
   try {
     const res = await fetch(URL_, { method: "POST", body: JSON.stringify({ a: "coupon", code }), signal: stop.signal }), got = await res.json();
     if (res.status === 400 && got.error === "no_coupon") return "wrong";
-    const { code: name, taka, percent } = got;
-    return res.ok && name && typeof name === "string" && amount(taka) && amount(percent) && (taka === null) !== (percent === null) ? { code: name, taka, percent } : "unsure";
+    const { code: name, taka, percent, all_three } = got;
+    return res.ok && name && typeof name === "string" && amount(taka) && amount(percent) && (taka === null) !== (percent === null) ? { code: name, taka, percent, all_three: all_three === true } : "unsure";
   } catch { return "unsure"; } finally { clearTimeout(timer); }
 }

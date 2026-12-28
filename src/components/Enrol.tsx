@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BUNDLE_PRICE, discountOf, FULL_PRICE, isKnown, keepOrder, namesOf, perksFor, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Pick } from "@/lib/program";
+import { BUNDLE_PRICE, discountOf, FULL_PRICE, isKnown, keepOrder, namesOf, needsAll, perksFor, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Pick } from "@/lib/program";
 import { checkCoupon } from "@/lib/coupons";
 import { keepPaid, readPaid } from "@/lib/enrolments";
 import { all, clear, coin, fill, oops } from "@/lib/sound";
@@ -39,17 +39,17 @@ export function Enrol() {
     if (old) {
       setPicks(old.picks); setGroup(old.group);
       for (const k of ["name", "phone"] as const) (form.current!.elements.namedItem(k) as HTMLInputElement).value = old[k];
-      if (isKnown(old.coupon)) setCoupon(old.coupon);
-      else { code.current!.value = old.coupon!.code; tryCode(true); }
+      if (!old.coupon || (isKnown(old.coupon) && old.coupon.all_three !== undefined)) setCoupon(old.coupon);
+      else { code.current!.value = old.coupon.code; tryCode(true); }
       return;
     }
     if (want === "all") setPicks(ALL);
     else if (ALL.includes(want as Pick)) setPicks([want as Pick]);
   }, []);
 
-  const everything = picks.length === ALL.length, before = priceOf(picks), off = discountOf(before, coupon), total = before - off;
+  const everything = picks.length === ALL.length, before = priceOf(picks), off = discountOf(picks, coupon), total = before - off;
   const missing = PROGRAMS.filter((p) => !picks.includes(p.id));
-  const more = missing.length === 1 ? BUNDLE_PRICE - discountOf(BUNDLE_PRICE, coupon) - total : 0;
+  const allPrice = BUNDLE_PRICE - discountOf(ALL, coupon), more = allPrice - total, waiting = needsAll(picks, coupon);
   const chosen = namesOf(picks);
   const full = everything ? FULL_PRICE : before;
   const choose = (next: Pick[]) => { if (next.length === ALL.length) all(); else if (next.length > picks.length) fill(next.length - 1); else clear(); setPicks(next); setErrors((e) => ({ ...e, picks: undefined })); };
@@ -136,7 +136,8 @@ export function Enrol() {
         <div className="field" data-field="coupon">
           <label htmlFor="coupon">discount coupon</label>
           {coupon
-            ? <p className="coupon-on"><span><b>{coupon.code}</b> {off ? `takes ${taka(off)} off` : "is ready"}</span><button type="button" onClick={() => setCoupon(undefined)}>remove</button></p>
+            ? <><p className={`coupon-on${waiting ? " waiting" : ""}`} role="status"><span><b>{coupon.code}</b> {waiting ? "works when you choose all three programs" : off ? `takes ${taka(off)} off` : "is ready"}</span><button type="button" onClick={() => setCoupon(undefined)}>remove</button></p>
+              {waiting && <button type="button" className="take-all" onClick={() => choose(ALL)}>choose all three for {taka(allPrice)}</button>}</>
             : <div className="coupon"><input id="coupon" ref={code} readOnly={checking} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="if you have one" aria-invalid={!!errors.coupon} aria-describedby={errors.coupon ? "coupon-wrong" : undefined} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tryCode(); } }} /><button type="button" className="btn dark" aria-disabled={checking} onClick={() => tryCode()}>{checking ? "checking" : "apply"}</button></div>}
           {errors.coupon && <p id="coupon-wrong" className="wrong" role="alert">{errors.coupon}</p>}
         </div>
@@ -145,7 +146,7 @@ export function Enrol() {
       <div className="total">
         <div role="status">
           <p className="total-price">{total < full && <s>{taka(full)}</s>}<strong key={total}>{taka(total)}</strong></p>
-          <p className="total-note">{going ? "checking your coupon" : !picks.length ? "nothing chosen yet" : everything ? `you save ${taka(full - total)}` : more ? <button type="button" onClick={() => choose(ALL)}>add {missing[0].short} for {taka(more)} more</button> : chosen}</p>
+          <p className="total-note">{going ? "checking your coupon" : !picks.length ? "nothing chosen yet" : everything ? `you save ${taka(full - total)}` : missing.length === 1 ? <button type="button" onClick={() => choose(ALL)}>add {missing[0].short} {more > 0 ? `for ${taka(more)} more` : more ? `and pay ${taka(-more)} less` : "at no extra cost"}</button> : chosen}</p>
         </div>
         <button type="submit" className="btn big" aria-disabled={going}>{going ? "checking" : <>enrol <Arrow /></>}</button>
       </div>

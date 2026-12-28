@@ -39,8 +39,13 @@ export function perksFor(picks: Pick[], mocksOnly: boolean) {
 
 // Coupons are made on the team page of the practice website. src/lib/coupons.ts asks for them.
 // The team page works out the expected payment with the same sum as discountOf, so change both together.
-export type Coupon = { code: string; taka: number | null; percent: number | null };
-export const discountOf = (price: number, c?: Coupon) => (c ? Math.min(price, Math.round(c.taka ?? (price * (c.percent ?? 0)) / 100)) : 0);
+/** all_three: it takes money off only when all three programs are chosen. Orders saved before that rule do not have it. */
+export type Coupon = { code: string; taka: number | null; percent: number | null; all_three?: boolean };
+export const needsAll = (picks: Pick[], c?: Coupon) => !!c?.all_three && picks.length < PROGRAMS.length;
+export function discountOf(picks: Pick[], c?: Coupon) {
+  const price = priceOf(picks);
+  return c && !needsAll(picks, c) ? Math.min(price, Math.round(c.taka ?? (price * (c.percent ?? 0)) / 100)) : 0;
+}
 
 /** What the enrol page hands to the payment page. It stays in this browser tab. */
 export type Order = { picks: Pick[]; coupon?: Coupon; name: string; phone: string; group: string };
