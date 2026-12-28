@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { checkCoupon } from "@/lib/coupons";
 import { keepPaid, newId, readPaid, save, type Paid } from "@/lib/enrolments";
-import { discountOf, isKnown, keepOrder, namesOf, needsAll, PAYMENT, priceOf, readOrder, readPhone, taka, type Order } from "@/lib/program";
+import { couponNeeds, discountOf, isKnown, keepOrder, namesOf, PAYMENT, priceOf, readOrder, readPhone, taka, type Order } from "@/lib/program";
 import { coin, oops, win } from "@/lib/sound";
 import { Arrow, Mascot } from "./bits";
 
@@ -37,8 +37,8 @@ export function Pay() {
     const answer = await checkCoupon(o.coupon!.code);
     if (answer === "unsure") return setLook("unsure");
     const next = { ...o, coupon: answer === "wrong" ? undefined : answer };
-    const known = isKnown(o.coupon), moved = priceFor(next) !== priceFor(o);
-    if (moved ? known : answer === "wrong" && !known) setNotice(`${o.coupon!.code} ${answer === "wrong" ? "has stopped working" : needsAll(o.picks, answer) ? "works only with all three programs" : "has changed"}, so the price is now ${taka(priceFor(next))}.`);
+    const needs = couponNeeds(next.picks, next.coupon), known = isKnown(o.coupon), moved = priceFor(next) !== priceFor(o);
+    if (moved ? known : answer === "wrong" && !known) setNotice(`${o.coupon!.code} ${answer === "wrong" ? "has stopped working" : needs ? `works only with ${needs}` : "has changed"}, so the price is now ${taka(priceFor(next))}.`);
     keepOrder(next); setOrder(next); setLook("");
   };
 
@@ -63,7 +63,7 @@ export function Pay() {
   );
 
   // A price they already paid stands. The enrol page drops it when the order changes.
-  const coupon = order.coupon, total = paid?.amount ?? priceFor(order), program = namesOf(order.picks);
+  const coupon = order.coupon, needs = couponNeeds(order.picks, coupon), total = paid?.amount ?? priceFor(order), program = namesOf(order.picks);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,7 +116,7 @@ export function Pay() {
       <section>
         {notice && <p className="notice" role="alert">{notice}</p>}
         <h1>send {taka(total)}.</h1>
-        <p className="pay-for">{program}{coupon && !needsAll(order.picks, coupon) && <>, with {coupon.code}</>}.{!notice && needsAll(order.picks, coupon) && <> {coupon!.code} works when you choose all three programs.</>}<br /><a href={`${base}/enrol/?edit=1`}>change</a></p>
+        <p className="pay-for">{program}{coupon && !needs && <>, with {coupon.code}</>}.{!notice && needs && <> {coupon!.code} works when you choose {needs}.</>}<br /><a href={`${base}/enrol/?edit=1`}>change</a></p>
         <fieldset><legend className="sr">pay with</legend><div className="groups">{PAYMENT.methods.map((x) => <label key={x.id} className={way.id === x.id ? "on" : ""}><input className="sr" type="radio" name="way" checked={way.id === x.id} onChange={() => setWay(x)} />{x.name}</label>)}</div></fieldset>
         <dl className="send">
           <div><dt>use Send Money in {way.name} to</dt><dd>{way.number}</dd><Copy text={way.number} what={`${way.name} number`} /></div>

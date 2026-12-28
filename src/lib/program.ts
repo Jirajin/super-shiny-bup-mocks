@@ -39,12 +39,17 @@ export function perksFor(picks: Pick[], mocksOnly: boolean) {
 
 // Coupons are made on the team page of the practice website. src/lib/coupons.ts asks for them.
 // The team page works out the expected payment with the same sum as discountOf, so change both together.
-/** all_three: it takes money off only when all three programs are chosen. Orders saved before that rule do not have it. */
-export type Coupon = { code: string; taka: number | null; percent: number | null; all_three?: boolean };
-export const needsAll = (picks: Pick[], c?: Coupon) => !!c?.all_three && picks.length < PROGRAMS.length;
+/** needs_mocks: it takes money off only when the mocks are chosen. all_three: only when all three programs are. needs_mocks wins.
+    Orders saved before a rule existed do not have its field. */
+export type Coupon = { code: string; taka: number | null; percent: number | null; all_three?: boolean; needs_mocks?: boolean };
+/** What still has to be chosen before the coupon takes anything off. Empty when it already does. */
+export function couponNeeds(picks: Pick[], c?: Coupon) {
+  if (c?.needs_mocks) return picks.includes("mocks") ? "" : "the mocks";
+  return c?.all_three && picks.length < PROGRAMS.length ? "all three programs" : "";
+}
 export function discountOf(picks: Pick[], c?: Coupon) {
   const price = priceOf(picks);
-  return c && !needsAll(picks, c) ? Math.min(price, Math.round(c.taka ?? (price * (c.percent ?? 0)) / 100)) : 0;
+  return c && !couponNeeds(picks, c) ? Math.min(price, Math.round(c.taka ?? (price * (c.percent ?? 0)) / 100)) : 0;
 }
 
 /** What the enrol page hands to the payment page. It stays in this browser tab. */

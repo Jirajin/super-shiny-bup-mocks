@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BUNDLE_PRICE, discountOf, FULL_PRICE, isKnown, keepOrder, namesOf, needsAll, perksFor, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Pick } from "@/lib/program";
+import { BUNDLE_PRICE, couponNeeds, discountOf, FULL_PRICE, isKnown, keepOrder, namesOf, perksFor, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Pick } from "@/lib/program";
 import { checkCoupon } from "@/lib/coupons";
 import { keepPaid, readPaid } from "@/lib/enrolments";
 import { all, clear, coin, fill, oops } from "@/lib/sound";
@@ -39,7 +39,7 @@ export function Enrol() {
     if (old) {
       setPicks(old.picks); setGroup(old.group);
       for (const k of ["name", "phone"] as const) (form.current!.elements.namedItem(k) as HTMLInputElement).value = old[k];
-      if (!old.coupon || (isKnown(old.coupon) && old.coupon.all_three !== undefined)) setCoupon(old.coupon);
+      if (!old.coupon || (isKnown(old.coupon) && old.coupon.needs_mocks !== undefined)) setCoupon(old.coupon);
       else { code.current!.value = old.coupon.code; tryCode(true); }
       return;
     }
@@ -49,7 +49,9 @@ export function Enrol() {
 
   const everything = picks.length === ALL.length, before = priceOf(picks), off = discountOf(picks, coupon), total = before - off;
   const missing = PROGRAMS.filter((p) => !picks.includes(p.id));
-  const allPrice = BUNDLE_PRICE - discountOf(ALL, coupon), more = allPrice - total, waiting = needsAll(picks, coupon);
+  const more = BUNDLE_PRICE - discountOf(ALL, coupon) - total, needs = couponNeeds(picks, coupon);
+  // The choice that would make the coupon count: everything, or what they have plus the mocks.
+  const enough = needs === "the mocks" ? ALL.filter((p) => p === "mocks" || picks.includes(p)) : ALL, enoughPrice = taka(priceOf(enough) - discountOf(enough, coupon));
   const chosen = namesOf(picks);
   const full = everything ? FULL_PRICE : before;
   const choose = (next: Pick[]) => { if (next.length === ALL.length) all(); else if (next.length > picks.length) fill(next.length - 1); else clear(); setPicks(next); setErrors((e) => ({ ...e, picks: undefined })); };
@@ -136,8 +138,8 @@ export function Enrol() {
         <div className="field" data-field="coupon">
           <label htmlFor="coupon">discount coupon</label>
           {coupon
-            ? <><p className={`coupon-on${waiting ? " waiting" : ""}`} role="status"><span><b>{coupon.code}</b> {waiting ? "works when you choose all three programs" : off ? `takes ${taka(off)} off` : "is ready"}</span><button type="button" onClick={() => setCoupon(undefined)}>remove</button></p>
-              {waiting && <button type="button" className="take-all" onClick={() => choose(ALL)}>choose all three for {taka(allPrice)}</button>}</>
+            ? <><p className={`coupon-on${needs ? " waiting" : ""}`} role="status"><span><b>{coupon.code}</b> {needs ? `works when you choose ${needs}` : off ? `takes ${taka(off)} off` : "is ready"}</span><button type="button" onClick={() => setCoupon(undefined)}>remove</button></p>
+              {needs && <button type="button" className="take-all" onClick={() => choose(enough)}>{needs !== "the mocks" ? `choose all three for ${enoughPrice}` : picks.length ? `add the mocks, ${enoughPrice} in total` : `choose the mocks for ${enoughPrice}`}</button>}</>
             : <div className="coupon"><input id="coupon" ref={code} readOnly={checking} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="if you have one" aria-invalid={!!errors.coupon} aria-describedby={errors.coupon ? "coupon-wrong" : undefined} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tryCode(); } }} /><button type="button" className="btn dark" aria-disabled={checking} onClick={() => tryCode()}>{checking ? "checking" : "apply"}</button></div>}
           {errors.coupon && <p id="coupon-wrong" className="wrong" role="alert">{errors.coupon}</p>}
         </div>
