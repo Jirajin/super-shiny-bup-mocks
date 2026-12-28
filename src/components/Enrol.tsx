@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { BUNDLE_PRICE, discountOf, findCoupon, FULL_PRICE, namesOf, ORDER_KEY, perksFor, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Order, type Pick } from "@/lib/program";
+import { BUNDLE_PRICE, discountOf, FULL_PRICE, isKnown, keepOrder, namesOf, perksFor, priceOf, PROGRAMS, readOrder, readPhone, SAVING, taka, type Coupon, type Pick } from "@/lib/program";
+import { checkCoupon } from "@/lib/coupons";
 import { keepPaid, readPaid } from "@/lib/enrolments";
 import { all, clear, coin, fill, oops } from "@/lib/sound";
 import { Arrow } from "./bits";
@@ -25,14 +26,21 @@ export function Enrol() {
   const [group, setGroup] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [coupon, setCoupon] = useState<Coupon>();
+  const [checking, setChecking] = useState(false), [going, setGoing] = useState(false);
   const form = useRef<HTMLFormElement>(null), code = useRef<HTMLInputElement>(null);
+  const asking = useRef<ReturnType<typeof ask>>(null), leaving = useRef(false);
+  // The choice can change while a coupon is being checked, so submit reads it from here.
+  const chosenNow = useRef({ picks, group });
+  useEffect(() => { chosenNow.current = { picks, group }; }, [picks, group]);
 
   // A button on the road can arrive with its program already chosen.
   useEffect(() => {
     const query = new URLSearchParams(window.location.search), want = query.get("pick"), old = query.has("edit") ? readOrder() : null;
     if (old) {
-      setPicks(old.picks); setGroup(old.group); setCoupon(findCoupon(old.coupon));
+      setPicks(old.picks); setGroup(old.group);
       for (const k of ["name", "phone"] as const) (form.current!.elements.namedItem(k) as HTMLInputElement).value = old[k];
+      if (isKnown(old.coupon)) setCoupon(old.coupon);
+      else { code.current!.value = old.coupon!.code; tryCode(true); }
       return;
     }
     if (want === "all") setPicks(ALL);
@@ -47,33 +55,55 @@ export function Enrol() {
   const choose = (next: Pick[]) => { if (next.length === ALL.length) all(); else if (next.length > picks.length) fill(next.length - 1); else clear(); setPicks(next); setErrors((e) => ({ ...e, picks: undefined })); };
   const flip = (id: Pick) => choose(picks.includes(id) ? picks.filter((p) => p !== id) : ALL.filter((p) => p === id || picks.includes(p)));
 
-  /** Returns false when something is typed that is not a real code. */
-  const tryCode = (quiet = false) => {
-    const raw = code.current?.value.trim() ?? "";
-    const found = raw ? findCoupon(raw) : undefined, wrong = raw && !found ? "that code doesn\u2019t work. check the spelling." : undefined;
-    if (found) { setCoupon(found); coin(); } else if (wrong && !quiet) oops();
-    setErrors((x) => ({ ...x, coupon: wrong }));
-    return { found, ok: !wrong };
-  };
+  async function ask(raw: string, quiet: boolean) {
+    setChecking(true); setErrors((x) => ({ ...x, coupon: undefined }));
+    const answer = await checkCoupon(raw);
+    asking.current = null; setChecking(false);
+    if (typeof answer === "object") { setCoupon(answer); if (!quiet) coin(); return answer; }
+    if (!quiet) oops();
+    setErrors((x) => ({ ...x, coupon: answer === "wrong" ? "that code doesn\u2019t work. check the spelling." : "we could not check that code. check your internet, then try again." }));
+    return answer;
+  }
+  /** Checks what is typed. A second tap joins the check that is already running. */
+  function tryCode(quiet = false) {
+    const raw = code.current?.value.trim();
+    if (!raw) { setErrors((x) => ({ ...x, coupon: undefined })); return undefined; }
+    return (asking.current ??= ask(raw, quiet));
+  }
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const data = new FormData(form.current!), name = String(data.get("name")).trim(), phone = readPhone(String(data.get("phone")));
+  const read = () => {
+    const data = new FormData(form.current!), name = String(data.get("name")).trim(), phone = readPhone(String(data.get("phone"))), now = chosenNow.current;
     const bad: Errors = {
-      picks: picks.length ? undefined : "fill in at least one bubble first.",
+      picks: now.picks.length ? undefined : "fill in at least one bubble first.",
       name: name ? undefined : "write your name so we know who is joining.",
       phone: phone ? undefined : "use an 11 digit WhatsApp number, like 01712345678.",
-      group: group ? undefined : "choose the unit you are applying to.",
+      group: now.group ? undefined : "choose the unit you are applying to.",
     };
-    const typed = coupon ? { found: coupon, ok: true } : tryCode(true);
-    if (!typed.ok) bad.coupon = "that code doesn\u2019t work. check the spelling, or clear it.";
+    return { ...now, name, phone, bad };
+  };
+  /** Shows what is wrong and goes to the first of it. False when nothing is. */
+  const stopped = (bad: Errors) => {
     setErrors(bad);
     const first = (["picks", "name", "phone", "group", "coupon"] as const).find((k) => bad[k]);
-    if (first) { oops(); form.current!.querySelector<HTMLElement>(`[data-field="${first}"] input`)?.focus(); return; }
-    const order: Order = { picks, coupon: typed.found?.code ?? "", name, phone: phone!, group };
-    sessionStorage.setItem(ORDER_KEY, JSON.stringify(order));
-    const paid = readPaid();
-    if (paid) keepPaid({ ...paid, done: false }); // the order changed, so it has to be sent again
+    if (first) { oops(); form.current!.querySelector<HTMLElement>(`[data-field="${first}"] input`)?.focus(); }
+    return !!first;
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (leaving.current || stopped(read().bad)) return;
+    leaving.current = true; setGoing(true);
+    const used = coupon ?? await tryCode(true);
+    leaving.current = false; setGoing(false);
+    const { picks, group, name, phone, bad } = read();
+    if (used === "wrong") bad.coupon = "that code doesn\u2019t work. check the spelling, or clear it.";
+    if (used === "unsure") bad.coupon = "we could not check that code. check your internet and try again, or clear it.";
+    if (stopped(bad) || typeof used === "string") return;
+    const last = readOrder(), paid = readPaid();
+    keepOrder({ picks, coupon: used, name, phone: phone!, group });
+    // The order has to be sent again. The price they already paid stands only while the programs and the coupon stay the same.
+    const same = `${last?.picks}` === `${picks}` && last?.coupon?.code === used?.code;
+    if (paid) keepPaid({ ...paid, done: false, amount: same ? paid.amount : undefined });
     window.location.assign(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/pay/`);
   };
 
@@ -107,7 +137,7 @@ export function Enrol() {
           <label htmlFor="coupon">discount coupon</label>
           {coupon
             ? <p className="coupon-on"><span><b>{coupon.code}</b> {off ? `takes ${taka(off)} off` : "is ready"}</span><button type="button" onClick={() => setCoupon(undefined)}>remove</button></p>
-            : <div className="coupon"><input id="coupon" ref={code} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="if you have one" aria-invalid={!!errors.coupon} aria-describedby={errors.coupon ? "coupon-wrong" : undefined} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tryCode(); } }} /><button type="button" className="btn dark" onClick={() => tryCode()}>apply</button></div>}
+            : <div className="coupon"><input id="coupon" ref={code} readOnly={checking} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="if you have one" aria-invalid={!!errors.coupon} aria-describedby={errors.coupon ? "coupon-wrong" : undefined} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); tryCode(); } }} /><button type="button" className="btn dark" aria-disabled={checking} onClick={() => tryCode()}>{checking ? "checking" : "apply"}</button></div>}
           {errors.coupon && <p id="coupon-wrong" className="wrong" role="alert">{errors.coupon}</p>}
         </div>
       </div>
@@ -115,9 +145,9 @@ export function Enrol() {
       <div className="total">
         <div role="status">
           <p className="total-price">{total < full && <s>{taka(full)}</s>}<strong key={total}>{taka(total)}</strong></p>
-          <p className="total-note">{!picks.length ? "nothing chosen yet" : everything ? `you save ${taka(full - total)}` : more ? <button type="button" onClick={() => choose(ALL)}>add {missing[0].short} for {taka(more)} more</button> : chosen}</p>
+          <p className="total-note">{going ? "checking your coupon" : !picks.length ? "nothing chosen yet" : everything ? `you save ${taka(full - total)}` : more ? <button type="button" onClick={() => choose(ALL)}>add {missing[0].short} for {taka(more)} more</button> : chosen}</p>
         </div>
-        <button type="submit" className="btn big">enrol <Arrow /></button>
+        <button type="submit" className="btn big" aria-disabled={going}>{going ? "checking" : <>enrol <Arrow /></>}</button>
       </div>
     </form>
   );

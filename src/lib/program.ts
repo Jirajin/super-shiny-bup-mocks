@@ -37,18 +37,25 @@ export function perksFor(picks: Pick[], mocksOnly: boolean) {
     .map((p) => (p.id === "practice" ? { ...p, name: p.name + part } : p));
 }
 
-// DEMO COUPON. Add your real codes here. Use "taka" for a fixed amount or "percent" for a share.
-export type Coupon = { code: string; taka?: number; percent?: number };
-export const COUPONS: Coupon[] = [{ code: "DEMO100", taka: 100 }];
-export const findCoupon = (raw: string) => COUPONS.find((c) => c.code.toUpperCase() === raw.replace(/\s/g, "").toUpperCase());
+// Coupons are made on the team page of the practice website. src/lib/coupons.ts asks for them.
+// The team page works out the expected payment with the same sum as discountOf, so change both together.
+export type Coupon = { code: string; taka: number | null; percent: number | null };
 export const discountOf = (price: number, c?: Coupon) => (c ? Math.min(price, Math.round(c.taka ?? (price * (c.percent ?? 0)) / 100)) : 0);
 
 /** What the enrol page hands to the payment page. It stays in this browser tab. */
-export type Order = { picks: Pick[]; coupon: string; name: string; phone: string; group: string };
+export type Order = { picks: Pick[]; coupon?: Coupon; name: string; phone: string; group: string };
 export const ORDER_KEY = "super-shiny-order";
 export function readOrder(): Order | null {
-  try { const o = JSON.parse(sessionStorage.getItem(ORDER_KEY) ?? "null"); return o && Array.isArray(o.picks) && o.picks.length ? o : null; } catch { return null; }
+  try {
+    const o = JSON.parse(sessionStorage.getItem(ORDER_KEY) ?? "null");
+    if (!o || !Array.isArray(o.picks) || !o.picks.length) return null;
+    // Orders saved before coupons moved to the team page hold only the code, so what it takes off is not known.
+    if (typeof o.coupon === "string") o.coupon = o.coupon ? { code: o.coupon, taka: null, percent: null } : undefined;
+    return o;
+  } catch { return null; }
 }
+export const keepOrder = (o: Order) => sessionStorage.setItem(ORDER_KEY, JSON.stringify(o));
+export const isKnown = (c?: Coupon) => !c || c.taka !== null || c.percent !== null;
 export const namesOf = (picks: Pick[]) => (picks.length === PROGRAMS.length ? "all three programs" : PROGRAMS.filter((p) => picks.includes(p.id)).map((p) => p.name).join(" and "));
 
 /** 01712345678, +880 1712-345678 and Bangla digits all become 01712345678. */

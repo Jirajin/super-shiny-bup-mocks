@@ -9,7 +9,7 @@ npm run build    # writes the finished site to out/
 | Want to change | Open |
 |---|---|
 | Prices, dates, names, photos, contacts | `src/lib/program.ts` |
-| Coupon codes | `COUPONS` in `src/lib/program.ts` |
+| Coupon codes | The team page of the practice website. New and turned off codes count here at once, with nothing to publish |
 | bKash and Nagad numbers | `PAYMENT` in `src/lib/program.ts` |
 | Payment page | `src/components/Pay.tsx` |
 | Words on the road | `src/lib/stations.ts` |
@@ -25,4 +25,4 @@ Each submitted form becomes a row in the `enrolments` table of the Supabase proj
 Check the transaction ID and amount in your bKash or Nagad app, set `status` to `verified`, then open `whatsapp_chat` to message the student.
 The site can only add rows. The table's setup is in `supabase/enrolments.sql`.
 
-Coupon codes sit in the page's code, so someone technical could find them. Check the amount on every payment. 
+The site asks the team's coupon list whether a code works (`src/lib/coupons.ts`), so no codes sit in the page. The amount in a form still comes from the student's browser, so check it on every payment. 

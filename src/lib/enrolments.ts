@@ -26,7 +26,8 @@ export function newId() {
   return Array.from(b, (n, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + n.toString(16).padStart(2, "0")).join("");
 }
 
-export type Paid = { way: string; name: string; reference: string; sender: string; trx: string; done: boolean };
+/** amount: what the student was asked to pay when they sent the form. It is missing on older ones, and once the order changes. */
+export type Paid = { amount?: number; way: string; name: string; reference: string; sender: string; trx: string; done: boolean };
 const PAID_KEY = "super-shiny-paid";
 export function readPaid(): Paid | null { try { return JSON.parse(sessionStorage.getItem(PAID_KEY) ?? "null"); } catch { return null; } }
 export function keepPaid(p: Paid) { sessionStorage.setItem(PAID_KEY, JSON.stringify(p)); }

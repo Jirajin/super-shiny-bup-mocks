@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { checkCoupon } from "@/lib/coupons";
 import { keepPaid, newId, readPaid, save, type Paid } from "@/lib/enrolments";
-import { discountOf, findCoupon, namesOf, PAYMENT, priceOf, readOrder, readPhone, taka, type Order } from "@/lib/program";
+import { discountOf, isKnown, keepOrder, namesOf, PAYMENT, priceOf, readOrder, readPhone, taka, type Order } from "@/lib/program";
 import { coin, oops, win } from "@/lib/sound";
 import { Arrow, Mascot } from "./bits";
 
@@ -24,13 +25,28 @@ export function Pay() {
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [paid, setPaid] = useState<Paid | null>(null);
   const [state, setState] = useState<"" | "sending" | "failed">("");
+  const [look, setLook] = useState<"" | "checking" | "unsure">(""), [notice, setNotice] = useState("");
   const attempt = useRef({ id: "", body: "" });
   const sent = paid?.done ? paid : null;
   const form = useRef<HTMLFormElement>(null), result = useRef<HTMLHeadingElement>(null);
 
+  const priceFor = (o: Order) => { const p = priceOf(o.picks); return p - discountOf(p, o.coupon); };
+  /** A coupon can be turned off or changed after the enrol page, so ask again before showing a price. */
+  const recheck = async (o: Order) => {
+    setLook("checking");
+    const answer = await checkCoupon(o.coupon!.code);
+    if (answer === "unsure") return setLook("unsure");
+    const next = { ...o, coupon: answer === "wrong" ? undefined : answer };
+    if (answer === "wrong") setNotice(`${o.coupon!.code} has stopped working, so the price is now ${taka(priceFor(next))}.`);
+    else if (isKnown(o.coupon) && priceFor(next) !== priceFor(o)) setNotice(`${answer.code} has changed, so the price is now ${taka(priceFor(next))}.`);
+    keepOrder(next); setOrder(next); setLook("");
+  };
+
   useEffect(() => {
-    const last = readPaid();
-    setOrder(readOrder()); setPaid(last);
+    const last = readPaid(), o = readOrder();
+    setOrder(o); setPaid(last);
+    // Someone who has already sent the form keeps the price they paid.
+    if (o?.coupon && !last?.done && (last?.amount === undefined || !isKnown(o.coupon))) recheck(o);
     if (last) setWay(PAYMENT.methods.find((x) => x.id === last.way) ?? PAYMENT.methods[0]);
   }, []);
   useEffect(() => { if (sent) { result.current?.focus(); window.scrollTo({ top: 0, behavior: "instant" }); } }, [sent]);
@@ -40,7 +56,13 @@ export function Pay() {
     <section className="sheet slip"><h1>choose your program first.</h1><p>then this page will show how much to send and where.</p><div className="slip-go"><a className="btn big" href={`${base}/enrol/`}>choose now <Arrow /></a></div></section>
   );
 
-  const before = priceOf(order.picks), coupon = findCoupon(order.coupon), total = before - discountOf(before, coupon), program = namesOf(order.picks);
+  if (look) return (
+    <section className="sheet slip" aria-live="polite" aria-busy={look === "checking"}>
+      {look === "checking" ? <h1 className="late">checking your coupon.</h1> : <><h1>we could not check your coupon.</h1><p>check your internet, then try {order.coupon?.code} again. you can also change your order and remove it.</p><div className="slip-go"><button type="button" className="btn big" onClick={() => recheck(order)}>try again</button><a className="btn big light-ink" href={`${base}/enrol/?edit=1`}>change order</a></div></>}
+    </section>
+  );
+
+  const coupon = order.coupon, total = priceFor(order), program = namesOf(order.picks);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,7 +84,7 @@ export function Pay() {
     setState("sending");
     if (!(await save({ submission_id: attempt.current.id, ...row }))) { setState("failed"); oops(); return; }
     setState("");
-    const now: Paid = { way: way.id, name: row.name, reference: row.reference, sender: sender!, trx, done: true };
+    const now: Paid = { amount: total, way: way.id, name: row.name, reference: row.reference, sender: sender!, trx, done: true };
     keepPaid(now); setPaid(now); win();
   };
 
@@ -78,9 +100,9 @@ export function Pay() {
       <p className="wait-fix">wrong number? <a href={`${base}/enrol/?edit=1`}>change it</a></p>
       <h2>what you told us</h2>
       <dl>
-        {[["program", program], ["paid", `${taka(total)}, ${way.name}`], ["name", sent.name], ["reference", sent.reference], ["sent from", sent.sender], ["transaction ID", sent.trx]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+        {[["program", program], ["paid", sent.amount === undefined && !isKnown(coupon) ? way.name : `${taka(sent.amount ?? total)}, ${way.name}`], ["name", sent.name], ["reference", sent.reference], ["sent from", sent.sender], ["transaction ID", sent.trx]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
-      <div className="slip-go"><a className="btn dark" href={`${base}/`}>back to the start</a><button type="button" className="btn light-ink" onClick={() => { const p = { ...sent, done: false }; keepPaid(p); setPaid(p); }}>fix something</button></div>
+      <div className="slip-go"><a className="btn dark" href={`${base}/`}>back to the start</a><button type="button" className="btn light-ink" onClick={() => { const p = { ...sent, done: false }; keepPaid(p); setPaid(p); if (!isKnown(coupon)) recheck(order); }}>fix something</button></div>
     </section>
   );
 
@@ -91,6 +113,7 @@ export function Pay() {
   return (
     <form className="sheet pay" ref={form} noValidate onSubmit={submit}>
       <section>
+        {notice && <p className="notice" role="alert">{notice}</p>}
         <h1>send {taka(total)}.</h1>
         <p className="pay-for">{program}{coupon && <>, with {coupon.code}</>}.<br /><a href={`${base}/enrol/?edit=1`}>change</a></p>
         <fieldset><legend className="sr">pay with</legend><div className="groups">{PAYMENT.methods.map((x) => <label key={x.id} className={way.id === x.id ? "on" : ""}><input className="sr" type="radio" name="way" checked={way.id === x.id} onChange={() => setWay(x)} />{x.name}</label>)}</div></fieldset>
