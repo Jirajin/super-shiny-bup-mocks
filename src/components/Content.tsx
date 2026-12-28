@@ -8,6 +8,7 @@ const ASKED: [string, string][] = [
   ["is it for FBS or for BBA General?", "both. the sessions and the mocks are made for BUP FBS and BUP BBA General."],
   ["when are the two sessions?", `${ENGLISH.name} is on ${ENGLISH.when}. ${MATH.name} is on ${MATH.when}. each one runs from ${ENGLISH.time}, ${ENGLISH.about}.`],
   ["can i take just one part?", `yes. take ${ENGLISH.name}, ${MATH.name} or the mocks alone, or put them together. the enrol page shows the price as you choose.`],
+  ["do i get all six mocks?", "yes. everyone who takes the mocks gets all six, 3 for FBS and 3 for BBA General, whichever one you are applying to."],
   ["are the mocks offline or online?", "both. choose one on the enrol page, and the price changes with it. the online mocks are on our practice website."],
   ["how do i pay?", "by bKash or Nagad. choose your program first, then we show you the number and exactly how much to send."],
   ["what is the question analysis?", "our breakdown of BUP's past questions: the patterns and the statistics behind them. it is free, and only our students get it."],

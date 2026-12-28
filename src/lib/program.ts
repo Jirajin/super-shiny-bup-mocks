@@ -5,7 +5,7 @@ export type Pick = "maths" | "english" | "mocks";
 export const PROGRAMS: { id: Pick; letter: string; name: string; short: string; when: string; time?: string; about: string; price: number }[] = [
   { id: "english", letter: "A", name: "Super Shiny BUP English Session", short: "Super Shiny BUP English Session", when: "Saturday 2 January", time: "4 p.m. to 10 p.m.", about: "about 6 hours", price: 1000 },
   { id: "maths", letter: "B", name: "Super Shiny BUP Math Session", short: "Super Shiny BUP Math Session", when: "Sunday 3 January", time: "4 p.m. to 10 p.m.", about: "about 6 hours", price: 1000 },
-  { id: "mocks", letter: "C", name: "six mock tests", short: "the mocks", when: "4 to 15 January", about: "3 for FBS, 3 for BBA General", price: 3000 },
+  { id: "mocks", letter: "C", name: "six mock tests", short: "the mocks", when: "4 to 15 January", about: "all six: 3 for FBS, 3 for BBA General", price: 3000 },
 ];
 
 // The mocks are sold offline (the price above) or online, never both. "online" below is always that choice.
