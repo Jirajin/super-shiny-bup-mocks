@@ -1,4 +1,4 @@
-import { CONTACT, PROGRAMS, TEAM } from "@/lib/program";
+import { PHONE, PROGRAMS, TEAM } from "@/lib/program";
 import { Mascot } from "./bits";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -42,8 +42,6 @@ export function Content() {
 }
 
 export function Foot({ cta = false }: { cta?: boolean }) {
-  const { live, phone, facebook, instagram } = CONTACT;
-  const row = (label: string, text: string, href: string) => <li><span>{label}</span>{live && href ? <a href={href}>{text}</a> : <b>{text}</b>}</li>;
   return (
     <footer className="foot">
       <div className="wrap">
@@ -52,11 +50,11 @@ export function Foot({ cta = false }: { cta?: boolean }) {
           {cta && <a className="btn light" href={`${base}/enrol/?pick=all`}>enrol now</a>}
         </div>
         <ul className="contact">
-          {row("call or WhatsApp", phone, `tel:${phone.replace(/[^\d+]/g, "")}`)}
-          {row("facebook", facebook.label, facebook.url)}
-          {row("instagram", instagram.label, instagram.url)}
+          {TEAM.map((t) => (
+            <li key={t.name}><span>{t.name}</span>{([["facebook", t.facebook], ["instagram", t.instagram]] as const).map(([k, url]) => url && <a key={k} href={url} target="_blank" rel="noopener" aria-label={`${t.name} on ${k}`}>{k}</a>)}</li>
+          ))}
+          {PHONE && <li><span>call or WhatsApp</span><a href={`tel:${PHONE}`}>{PHONE}</a></li>}
         </ul>
-        {!live && <p className="demo">demo contact details. the real ones are coming.</p>}
         <p className="foot-end">Super Shiny BUP Mocks, 2027. run by students, not by BUP. <a href={`${base}/privacy/`}>privacy</a></p>
       </div>
     </footer>

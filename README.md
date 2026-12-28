@@ -18,7 +18,7 @@ npm run build    # writes the finished site to out/
 | What comes with each program | `PERKS` in `src/lib/program.ts`, their road stops in `PERK_STOPS` in `src/lib/stations.ts`, drawings in `src/components/Art.tsx`. The practice website is shown as included. To mark it "coming soon" again, set `SITE_SOON` to `true` |
 | How fast things rise | `src/components/Stage.tsx`, the `rise` line: lower first number is slower |
 
-Photos go in `public/team/`. Before launch, fill in `CONTACT` and `PAYMENT` in `program.ts` and set `live: true` on both. The demo warnings then go.
+Photos go in `public/team/`. The team's Facebook and Instagram links are in `TEAM` in `program.ts`. Fill in `PHONE` there to also show a number for calls and WhatsApp.
 
 ## Payment forms
 Each submitted form becomes a row in the `enrolments` table of the Supabase project "Super Shiny BUP Mocks" (Table Editor).

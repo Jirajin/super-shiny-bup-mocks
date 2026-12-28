@@ -87,20 +87,15 @@ export function readPhone(raw: string) {
 }
 
 // photo: put the file in public/team/ and write its name here, for example "rajin.jpg".
+// facebook, instagram: shown at the bottom of the site. Leave one empty to hide it.
 export const TEAM = [
-  { name: "J.I. Rajin", photo: "", mascot: "#6FB1FF", hat: "#D9082C" },
-  { name: "Shafayet Hossain", photo: "", mascot: "#FFB84D", hat: "#5E2590" },
-  { name: "Hasnain Wasif", photo: "", mascot: "#4CC26E", hat: "#FFF6DE" },
+  { name: "J.I. Rajin", photo: "", mascot: "#6FB1FF", hat: "#D9082C", facebook: "https://www.facebook.com/ji.rajin.3", instagram: "https://www.instagram.com/rajinji/" },
+  { name: "Shafayet Hossain", photo: "", mascot: "#FFB84D", hat: "#5E2590", facebook: "https://www.facebook.com/shafayet.hossain.377426", instagram: "" },
+  { name: "Hasnain Wasif", photo: "", mascot: "#4CC26E", hat: "#FFF6DE", facebook: "https://www.facebook.com/has9wasifsamin", instagram: "https://www.instagram.com/hasna1n_was1f/" },
 ];
 
-// DEMO DETAILS. Replace them, then set live to true. That turns the contacts into
-// real links. Payment numbers have their own switch in PAYMENT below.
-export const CONTACT = {
-  live: false,
-  phone: "01XXX-XXXXXX",
-  facebook: { label: "Super Shiny BUP Mocks", url: "" },
-  instagram: { label: "@supershinybupmocks", url: "" },
-};
+// For calls and WhatsApp. While it is empty, the bottom of the site shows only the team's links.
+export const PHONE = "";
 
 // The team's own numbers. While live is false, the payment page asks students not to send money.
 export const PAYMENT = {

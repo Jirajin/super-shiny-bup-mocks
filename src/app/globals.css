@@ -111,8 +111,8 @@ mark { color: inherit; font-weight: 800; background: linear-gradient(transparent
 .asked details p { padding: 0 46px 24px 0; font-size: 18px; font-weight: 600; line-height: 1.55; max-width: 36em; }
 .foot { background: var(--ink); color: var(--cream); padding: clamp(56px, 8vw, 96px) 0 max(40px, env(safe-area-inset-bottom)); } .foot :focus-visible { outline-color: var(--cream); box-shadow: none; }
 .foot-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; } .foot h2 { font-size: clamp(40px, 6vw, 84px); line-height: 1; }
-.contact { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 26px; margin: clamp(36px, 5vw, 60px) 0 20px; } .contact span { display: block; font-size: 15px; color: #d8cbb4; font-weight: 700; } .contact b, .contact a { display: inline-block; padding: 8px 0; font-size: 20px; font-weight: 800; }
-.demo { color: var(--gold); font-weight: 800; font-size: 16px; } .foot-end { margin-top: 30px; font-size: 15px; color: #d8cbb4; } .foot-end a { display: inline-block; padding: 12px 6px; }
+.contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, auto)); justify-content: space-between; gap: 26px; margin: clamp(36px, 5vw, 60px) 0 20px; } .contact span { display: block; font-size: 15px; color: #d8cbb4; font-weight: 700; } .contact b, .contact a { display: inline-block; padding: 8px 0; font-size: 20px; font-weight: 800; } .contact a { margin-right: 22px; text-decoration: underline; text-underline-offset: 5px; }
+.foot-end { margin-top: 30px; font-size: 15px; color: #d8cbb4; } .foot-end a { display: inline-block; padding: 12px 6px; }
 
 /* enrol: a BUP answer sheet */
 .enrol { min-height: 100svh; background: var(--gold); padding: 18px var(--pad) clamp(40px, 8vw, 90px); }
