@@ -28,12 +28,13 @@ export function priceOf(picks: Pick[], online: boolean) {
 // What comes with a program. mocksOnly: only students who take the mocks get it.
 // The practice website is promised as live. If it is ever not ready, set SITE_SOON to true and "coming soon" shows beside it.
 export const SITE_SOON = false;
-// Only online mocks record topics, answers and time, so only their report can promise them.
+// Both reports cover topics and answers. An offline student gets them only once the team has entered their 75 answers.
+// Only online mocks record time, so only their report can promise it.
 const ONLINE_REPORT = "detailed report after every mock: your topics, every answer, and the time you took on each question";
 export const PERKS = [
   { id: "analysis", name: "BUP question analysis", mocksOnly: false, soon: false },
   { id: "practice", name: "practice website", mocksOnly: false, soon: SITE_SOON },
-  { id: "report", name: "performance report after every mock", mocksOnly: true, soon: false },
+  { id: "report", name: "detailed report after every mock: your topics, every answer, and what wrong answers cost you", mocksOnly: true, soon: false },
   { id: "fixit", name: "practice set on your weakest topics", mocksOnly: true, soon: false },
   { id: "sections", name: "practice website, English and Math sections", mocksOnly: true, soon: SITE_SOON },
   { id: "plan", name: "plan for the last 8 days", mocksOnly: true, soon: false },
